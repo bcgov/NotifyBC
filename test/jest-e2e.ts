@@ -13,9 +13,6 @@
 // limitations under the License.
 
 import type { Config } from 'jest';
-if (process.platform === 'win32') {
-  process.env.MONGOMS_EXP_NET0LISTEN = 'true';
-}
 
 const config: Config = {
   moduleFileExtensions: ['ts', 'js', 'json'],
@@ -29,9 +26,11 @@ const config: Config = {
   restoreMocks: true,
   // cache: process.platform === 'win32' ? false : true,
   transform: {
-    '^.+\\.(t|j)s$': 'ts-jest',
+    '^.+\\.(t|j)s$': '<rootDir>/test/jest-transformer.cjs',
   },
-  transformIgnorePatterns: ['/node_modules/(?!(crypto-random-string))'],
+  transformIgnorePatterns: [
+    '/node_modules/(?!(crypto-random-string|@nestjs/.*))',
+  ],
   collectCoverageFrom: [
     'src/**/*.{js,ts}',
     '!src/utils/**',

@@ -16,7 +16,7 @@ import { Logger } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { NestExpressApplication } from '@nestjs/platform-express';
 import mailParser from 'mailparser';
-import { AnyObject } from 'mongoose';
+import type { AnyObject } from 'mongoose';
 import path from 'path';
 import { SMTPServer } from 'smtp-server';
 import { FilterDto } from 'src/api/common/dto/filter.dto';
@@ -24,7 +24,7 @@ import { Subscription } from 'src/api/subscriptions/entities/subscription.entity
 import { AppModule } from 'src/app.module';
 import { AppConfigService } from 'src/config/app-config.service';
 export { mailParser };
-const logger = new Logger(path.parse(__filename).name);
+const logger = new Logger('smtp-server');
 
 let server: any;
 
@@ -132,7 +132,7 @@ export function smtpServer(app) {
                 }
                 let parsed: AnyObject = {};
                 try {
-                  parsed = await exports.mailParser.simpleParser(msg);
+                  parsed = await mailParser.simpleParser(msg);
                 } catch (err) {
                   logger.error(err);
                   const error: any = new Error('parsing error');
@@ -336,6 +336,6 @@ async function bootstrap() {
   return smtpServer(appConfig);
 }
 
-if (require.main === module) {
+if (path.basename(process.argv[1] ?? '') === 'smtp-server.js') {
   bootstrap();
 }

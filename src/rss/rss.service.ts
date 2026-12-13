@@ -14,7 +14,7 @@
 
 import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
-import { Model } from 'mongoose';
+import type { Model } from 'mongoose';
 import { BaseService } from 'src/api/common/base.service';
 import { Rss } from './entities/rss.entity';
 

@@ -15,8 +15,8 @@
 import { HttpException, Injectable, Logger } from '@nestjs/common';
 import { CronJob } from 'cron';
 import FeedParser from 'feedparser';
-import { differenceWith } from 'lodash';
-import { AnyObject } from 'mongoose';
+import lodash from 'lodash';
+import type { AnyObject } from 'mongoose';
 import { Readable } from 'node:stream';
 import { AccessTokenService } from 'src/api/administrators/access-token.service';
 import { BouncesService } from 'src/api/bounces/bounces.service';
@@ -313,7 +313,7 @@ export class CronTasksService {
             addmeta: false,
           });
 
-          feedparser.on('error', function (error: any) {
+          feedparser.on('error', (error: any) => {
             // always handle errors
             this.logger.error(error);
           });
@@ -334,7 +334,7 @@ export class CronTasksService {
               rssNtfctnConfigItem.value.rss.itemKeyField || 'guid';
             const fieldsToCheckForUpdate = rssNtfctnConfigItem.value.rss
               .fieldsToCheckForUpdate || ['pubDate'];
-            const newOrUpdatedItems = differenceWith(
+            const newOrUpdatedItems = lodash.differenceWith(
               items,
               lastSavedRssItems,
               function (arrVal: RssItem, othVal: RssItem) {
@@ -364,7 +364,7 @@ export class CronTasksService {
               lastPollInterval =
                 ts.getTime() - lastSavedRssData?.lastPoll.valueOf();
             } catch (ex) {}
-            const retainedOutdatedItems = differenceWith(
+            const retainedOutdatedItems = lodash.differenceWith(
               lastSavedRssItems,
               items,
               function (

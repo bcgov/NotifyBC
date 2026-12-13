@@ -12,7 +12,7 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-import { FilterQuery, SortOrder } from 'mongoose';
+import type { FilterQuery, SortOrder } from 'mongoose';
 
 export type Sort =
   | string

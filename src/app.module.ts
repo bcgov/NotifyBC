@@ -13,12 +13,7 @@
 // limitations under the License.
 
 import { BullModule } from '@nestjs/bullmq';
-import {
-  Logger,
-  MiddlewareConsumer,
-  Module,
-  OnApplicationShutdown,
-} from '@nestjs/common';
+import { Logger, MiddlewareConsumer, Module } from '@nestjs/common';
 import { MongooseModule } from '@nestjs/mongoose';
 import { promisify } from 'util';
 import { AdministratorsModule } from './api/administrators/administrators.module';
@@ -41,6 +36,9 @@ import { SwaggerService } from './observers/swagger.service';
 import { QueueModule } from './queue/queue.module';
 import { RssModule } from './rss/rss.module';
 
+let nextTestMongoPort =
+  27018 + ((Number(process.env.JEST_WORKER_ID) || 1) - 1) * 10;
+
 @Module({
   imports: [
     ConfigModule,
@@ -60,8 +58,14 @@ import { RssModule } from './rss/rss.module';
         const dbConfig = dbConfigService.get();
         if (dbConfig.uri) return { ...dbConfig, autoIndex: false };
         const { MongoMemoryReplSet } = await import('mongodb-memory-server');
+        const instanceOpts = {
+          ...dbConfig,
+          ...(process.env.NODE_ENV === 'test'
+            ? { port: nextTestMongoPort++ }
+            : {}),
+        };
         const mongod = await MongoMemoryReplSet.create({
-          instanceOpts: [dbConfig],
+          instanceOpts: [instanceOpts],
         });
         const uri = mongod.getUri();
         shutdownService.addMongoDBServer(mongod);
@@ -142,20 +146,15 @@ import { RssModule } from './rss/rss.module';
   ],
   providers: [SwaggerService, AppService],
 })
-export class AppModule implements OnApplicationShutdown {
+export class AppModule {
   readonly middlewareConfigs;
   readonly appConfig;
   constructor(
     middlewareConfigService: MiddlewareConfigService,
     appConfigService: AppConfigService,
-    private readonly shutdownService: ShutdownService,
   ) {
     this.middlewareConfigs = middlewareConfigService.get();
     this.appConfig = appConfigService.get();
-  }
-
-  async onApplicationShutdown(): Promise<void> {
-    await this.shutdownService.stopRedisServers();
   }
 
   async configure(consumer: MiddlewareConsumer) {

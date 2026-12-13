@@ -13,7 +13,7 @@
 // limitations under the License.
 
 import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
-import { AnyObject } from 'mongoose';
+import type { AnyObject } from 'mongoose';
 import { AppConfigService } from 'src/config/app-config.service';
 
 @Injectable()
@@ -42,7 +42,9 @@ export class OidcDiscoveryService implements OnModuleInit {
       }
       OidcDiscoveryService.certs = res;
     } catch (ex) {
-      this.logger.error(new Error(ex));
+      this.logger.error(
+        new Error(ex instanceof Error ? ex.message : String(ex)),
+      );
       this.retryCount++;
       if (this.retryCount > 10) return;
       this.logger.verbose('retry in one minute');

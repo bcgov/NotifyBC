@@ -13,7 +13,7 @@
 // limitations under the License.
 
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
-import { HydratedDocument } from 'mongoose';
+import type { HydratedDocument } from 'mongoose';
 
 export type BounceMessageItemDocument = HydratedDocument<BounceMessageItem>;
 

@@ -14,7 +14,7 @@
 
 import { Inject, Injectable } from '@nestjs/common';
 import { ConfigType } from './constants';
-import { get } from 'lodash';
+import lodash from 'lodash';
 
 @Injectable()
 export class AppConfigService {
@@ -22,6 +22,6 @@ export class AppConfigService {
 
   get(propName?: string, defaultVal?: any) {
     if (!propName) return this.config;
-    return get(this.config, propName, defaultVal);
+    return lodash.get(this.config, propName, defaultVal);
   }
 }

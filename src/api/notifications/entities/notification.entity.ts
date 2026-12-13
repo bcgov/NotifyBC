@@ -13,7 +13,8 @@
 // limitations under the License.
 
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
-import mongoose, { AnyObject, HydratedDocument } from 'mongoose';
+import mongoose from 'mongoose';
+import type { AnyObject, HydratedDocument } from 'mongoose';
 import { BaseEntity, BaseSchemaOptions } from 'src/api/common/base.entity';
 
 export type NotificationDocument = HydratedDocument<Notification>;

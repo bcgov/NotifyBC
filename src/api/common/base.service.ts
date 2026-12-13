@@ -13,7 +13,12 @@
 // limitations under the License.
 
 import { Request } from 'express';
-import { FilterQuery, HydratedDocument, Model, QueryOptions } from 'mongoose';
+import type {
+  FilterQuery,
+  HydratedDocument,
+  Model,
+  QueryOptions,
+} from 'mongoose';
 import { UserProfile } from 'src/auth/dto/user-profile.dto';
 import { CountDto } from './dto/count.dto';
 export class BaseService<T> {

@@ -15,7 +15,7 @@
 import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { compare } from 'bcryptjs';
-import { Model } from 'mongoose';
+import type { Model } from 'mongoose';
 import { BaseService } from '../common/base.service';
 import { AdminUserProfile } from './constants';
 import { LoginDto } from './dto/login.dto';

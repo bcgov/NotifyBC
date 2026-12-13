@@ -1,14 +1,9 @@
 import { Processor, WorkerHost } from '@nestjs/bullmq';
-import {
-  BeforeApplicationShutdown,
-  Injectable,
-  Logger,
-  OnApplicationBootstrap,
-} from '@nestjs/common';
+import { Injectable, Logger, OnApplicationBootstrap } from '@nestjs/common';
 import { Job } from 'bullmq';
 import jmespath from 'jmespath';
-import { pullAll } from 'lodash';
-import { AnyObject } from 'mongoose';
+import lodash from 'lodash';
+import type { AnyObject } from 'mongoose';
 import { NotificationsService } from 'src/api/notifications/notifications.service';
 import { Subscription } from 'src/api/subscriptions/entities/subscription.entity';
 import { SubscriptionsService } from 'src/api/subscriptions/subscriptions.service';
@@ -22,7 +17,7 @@ import { AppConfigService } from 'src/config/app-config.service';
 @Processor('n')
 export class NotificationQueueConsumer
   extends WorkerHost
-  implements OnApplicationBootstrap, BeforeApplicationShutdown
+  implements OnApplicationBootstrap
 {
   readonly logger = new Logger(NotificationQueueConsumer.name);
   private readonly appConfig;
@@ -91,9 +86,9 @@ export class NotificationQueueConsumer
       startIdx,
       startIdx + this.broadcastSubscriberChunkSize,
     );
-    pullAll(
-      pullAll(
-        pullAll(
+    lodash.pullAll(
+      lodash.pullAll(
+        lodash.pullAll(
           subChunk,
           (data.dispatch?.failed ?? []).map((e: any) => e.subscriptionId),
         ),
@@ -271,7 +266,7 @@ export class NotificationQueueConsumer
     const errUserChannelIds = (data.dispatch?.failed || []).map(
       (e: { userChannelId: any }) => e.userChannelId,
     );
-    pullAll(userChannelIds, errUserChannelIds);
+    lodash.pullAll(userChannelIds, errUserChannelIds);
     await this.commonService.updateBounces(
       userChannelIds,
       data,
@@ -325,10 +320,6 @@ export class NotificationQueueConsumer
           clearInterval(hbTimeout);
         }
     }
-  }
-
-  async beforeApplicationShutdown() {
-    await this.worker.close();
   }
 
   onApplicationBootstrap() {

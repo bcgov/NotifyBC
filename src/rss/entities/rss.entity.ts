@@ -13,7 +13,7 @@
 // limitations under the License.
 
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
-import { HydratedDocument } from 'mongoose';
+import type { HydratedDocument } from 'mongoose';
 import { BaseEntity, BaseSchemaOptions } from 'src/api/common/base.entity';
 import { RssItem, RssItemSchema } from './rss-item.entity';
 

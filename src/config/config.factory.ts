@@ -13,16 +13,27 @@
 // limitations under the License.
 
 import fs from 'fs';
-import { isArray, mergeWith } from 'lodash';
+import lodash from 'lodash';
 import path from 'path';
 import { ConfigType } from './constants';
 
+let initPromise: Promise<void>;
 const config: Record<ConfigType, any> = {
   [ConfigType.AppConfig]: undefined,
   [ConfigType.MiddlewareConfig]: undefined,
   [ConfigType.DbConfig]: undefined,
 };
-function init() {
+async function loadConfigFile(file: string) {
+  if (path.extname(file) === '.json') {
+    return JSON.parse(fs.readFileSync(file, 'utf8'));
+  }
+  // Jest must load TypeScript config files through its transform pipeline.
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const configModule = require(file);
+  return configModule.default ?? configModule;
+}
+
+async function init() {
   let configFiles = ['config.json', 'config.js', 'config.ts'];
   let middlewareFiles = ['middleware.js', 'middleware.ts', 'middleware.json'];
   if (process.env.NODE_ENV) {
@@ -51,16 +62,16 @@ function init() {
   }
   const options: Record<string, any> = {};
   const middlewareConfigs: Record<string, any> = {};
+  const configRoot = path.join(__dirname, '..');
   for (const e of [
     { files: middlewareFiles, configs: middlewareConfigs },
     { files: configFiles, configs: options },
   ]) {
     for (const configFile of e.files) {
-      const f = path.join(__dirname, '..', configFile);
+      const f = path.join(configRoot, configFile);
       if (fs.existsSync(f)) {
-        // eslint-disable-next-line @typescript-eslint/no-require-imports
-        mergeWith(e.configs, require(f), (t, s) => {
-          if (isArray(t)) {
+        lodash.mergeWith(e.configs, await loadConfigFile(f), (t, s) => {
+          if (lodash.isArray(t)) {
             return s;
           }
         });
@@ -95,20 +106,20 @@ function init() {
   }
   let dbFileSelected: string;
   for (const dsFile of dsFiles) {
-    const f = path.join(__dirname, '..', 'datasources', dsFile);
+    const f = path.join(configRoot, 'datasources', dsFile);
     if (fs.existsSync(f)) {
       dbFileSelected = f;
     }
   }
-  // eslint-disable-next-line @typescript-eslint/no-require-imports
-  config[ConfigType.DbConfig] = require(dbFileSelected);
+  config[ConfigType.DbConfig] = await loadConfigFile(dbFileSelected);
 }
 
 export function configFactory(token: ConfigType) {
-  if (!config[token]) init();
   return {
     provide: token,
-    useFactory: () => {
+    useFactory: async () => {
+      if (!initPromise) initPromise = init();
+      await initPromise;
       return config[token];
     },
   };

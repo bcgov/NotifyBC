@@ -42,8 +42,8 @@ beforeAll(async () => {
   port = smtpSvr.server.address().port;
 });
 
-afterAll(function () {
-  smtpSvr.close();
+afterAll(async function () {
+  await new Promise<void>((resolve) => smtpSvr.close(resolve));
 });
 
 describe('list-unsubscribe by email', function () {
@@ -120,7 +120,7 @@ describe('list-unsubscribe by email', function () {
         'unsubscribe',
       );
     } catch (err) {
-      expect(err.rejected.length).toEqual(1);
+      expect(err).toHaveProperty('rejected.length', 1);
     }
     expect(smtpSvr.onRcptTo).toHaveBeenCalled();
     expect(smtpSvr.onData).not.toHaveBeenCalled();
@@ -138,7 +138,7 @@ describe('list-unsubscribe by email', function () {
         'unsubscribe',
       );
     } catch (err) {
-      expect(err.rejected.length).toEqual(1);
+      expect(err).toHaveProperty('rejected.length', 1);
     }
     expect(smtpSvr.onRcptTo).toHaveBeenCalled();
     expect(smtpSvr.onData).not.toHaveBeenCalled();
@@ -565,7 +565,7 @@ describe('bounce', function () {
         `Content-Type: multipart/report; report-type=delivery-status;\r\n\tboundary="w7TItYs4100793.1535568934/foo.invalid.local"\r\nSubject: Returned mail: see transcript for details\r\nAuto-Submitted: auto-generated (failure)\r\n\r\nThis is a MIME-encapsulated message\r\n\r\n--w7TItYs4100793.1535568934/foo.invalid.local\r\nContent-Type: message/delivery-status\r\n\r\nReporting-MTA: dns; foo.invalid.local\r\nReceived-From-MTA: DNS; invalid.local\r\nArrival-Date: Wed, 29 Aug 2018 11:55:34 -0700\r\n\r\nFinal-Recipient: RFC822; bar@invalid.local\r\nAction: failed\r\nStatus: 5.1.1\r\n\r\n--w7TItYs4100793.1535568934/foo.invalid.local\r\n\r\n`,
       );
     } catch (err) {
-      expect(err.responseCode).toEqual(451);
+      expect(err).toHaveProperty('responseCode', 451);
     }
     expect(smtpSvr.onRcptTo).toHaveBeenCalled();
     expect(smtpSvr.onData).toHaveBeenCalled();

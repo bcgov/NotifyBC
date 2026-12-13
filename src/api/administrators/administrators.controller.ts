@@ -35,8 +35,8 @@ import {
   ApiTags,
 } from '@nestjs/swagger';
 import { genSalt, hash } from 'bcryptjs';
-import { omit } from 'lodash';
-import { Connection, FilterQuery, QueryOptions } from 'mongoose';
+import lodash from 'lodash';
+import type { Connection, FilterQuery, QueryOptions } from 'mongoose';
 import { AuthnStrategy, Role } from 'src/auth/constants';
 import { UserProfile } from 'src/auth/dto/user-profile.dto';
 import { Roles } from 'src/auth/roles.decorator';
@@ -384,7 +384,7 @@ export class AdministratorsController {
     let savedUser;
     await session.withTransaction(async () => {
       savedUser = await this.administratorsService.create(
-        omit(createAdministratorDto, 'password'),
+        lodash.omit(createAdministratorDto, 'password'),
         req,
         { session },
       );
