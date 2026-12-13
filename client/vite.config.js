@@ -57,6 +57,15 @@ export default async ({ mode }) => {
       },
       extensions: ['.js', '.json', '.jsx', '.mjs', '.ts', '.tsx', '.vue'],
     },
+    optimizeDeps: {
+      include: [
+        'vuetify/components/VOverlay',
+        'vuetify/components/VDialog',
+        'vuetify/components/VMenu',
+        'vuetify/components/VSelect',
+        'vuetify/components/VTooltip',
+      ],
+    },
     server: {
       port: 8000,
       open: '/',

@@ -5,6 +5,11 @@
     <link rel="icon" href="/favicon.ico" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>NotifyBC Web Console</title>
+    <!-- Vuetify component CSS can load before its core styles in development. -->
+    <style>
+      @layer vuetify-core, vuetify-components, vuetify-overrides,
+        vuetify-utilities, vuetify-final;
+    </style>
     <script type="text/javascript">
       var apiUrlPrefix = '<%- apiUrlPrefix %>';
       var oidcAuthority = '<%- oidcAuthority %>';

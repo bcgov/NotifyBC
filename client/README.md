@@ -25,7 +25,7 @@ After completing the installation, your environment is ready for Vuetify develop
 
 ## ✨ Features
 
-- 🖼️ **Optimized Front-End Stack**: Leverage the latest Vue 3 and Vuetify 3 for a modern, reactive UI development experience. [Vue 3](https://v3.vuejs.org/) | [Vuetify 3](https://vuetifyjs.com/en/)
+- 🖼️ **Optimized Front-End Stack**: Leverage Vue 3 and Vuetify 4 for a modern, reactive UI development experience. [Vue 3](https://vuejs.org/) | [Vuetify 4](https://vuetifyjs.com/en/)
 - 🗃️ **State Management**: Integrated with [Pinia](https://pinia.vuejs.org/), the intuitive, modular state management solution for Vue.
 - 🚦 **Routing and Layouts**: Utilizes Vue Router for SPA navigation and vite-plugin-vue-layouts for organizing Vue file layouts. [Vue Router](https://router.vuejs.org/) | [vite-plugin-vue-layouts](https://github.com/JohnCampionJr/vite-plugin-vue-layouts)
 - 💻 **Enhanced Development Experience**: Benefit from TypeScript's static type checking and the ESLint plugin suite for Vue, ensuring code quality and consistency. [TypeScript](https://www.typescriptlang.org/) | [ESLint Plugin Vue](https://eslint.vuejs.org/)
@@ -38,6 +38,14 @@ These features are curated to provide a seamless development experience from set
 ## 💡 Usage
 
 This section covers how to start the development server and build your project for production.
+
+Run client unit tests with `npm test` from the client directory.
+
+For the browser layout regression tests, first build the server from the
+repository root with `npx nest build`. Then run `npx playwright install chromium`
+and `npm run test:visual` from the client directory. The tests build the client
+and check both the development server and production preview without a backend.
+They also run in CI.
 
 ### Starting the Development Server
 
