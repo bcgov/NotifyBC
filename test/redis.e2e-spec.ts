@@ -15,6 +15,14 @@ let notificationsService: NotificationsService;
 let subscriptionsService: SubscriptionsService;
 let mockedFetch;
 
+async function waitForFetchCalls(count: number) {
+  const deadline = Date.now() + 5000;
+  while (mockedFetch.mock.calls.length < count && Date.now() < deadline) {
+    await wait(50);
+  }
+  expect(mockedFetch).toHaveBeenCalledTimes(count);
+}
+
 describe('', () => {
   beforeEach(
     async () => {
@@ -190,7 +198,7 @@ describe('', () => {
           })
           .set('Accept', 'application/json');
         expect(res.status).toEqual(200);
-        await wait(200);
+        await waitForFetchCalls(1);
         res = await client
           .post('/api/subscriptions')
           .send({
@@ -200,7 +208,7 @@ describe('', () => {
           })
           .set('Accept', 'application/json');
         expect(res.status).toEqual(200);
-        expect(mockedFetch).toHaveBeenCalledTimes(2);
+        await waitForFetchCalls(2);
         const data = await subscriptionsService.findAll(
           {
             where: {

@@ -60,7 +60,7 @@
     "ip-range-check": "^0.2.0",
     "jmespath": "f-w/jmespath.js#semver:^1.0",
     "js-base64": "^3.7.8",
-    "jsonwebtoken": "^9.0.2",
+    "jsonwebtoken": "^9.0.3",
     "lodash": "^4.17.21",
     "mailparser": "^3.9.0",
     "mongodb-memory-server": "^9.5.0",

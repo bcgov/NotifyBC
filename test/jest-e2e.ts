@@ -13,6 +13,10 @@
 // limitations under the License.
 
 import type { Config } from 'jest';
+if (process.platform === 'win32') {
+  process.env.MONGOMS_EXP_NET0LISTEN = 'true';
+}
+
 const config: Config = {
   moduleFileExtensions: ['ts', 'js', 'json'],
   modulePaths: ['<rootDir>'],
