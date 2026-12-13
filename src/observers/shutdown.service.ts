@@ -53,6 +53,9 @@ export class ShutdownService implements OnApplicationShutdown {
     await Promise.all(
       this.mongoDbServers.map(async (server) => await server.stop()),
     );
+  }
+
+  public async stopRedisServers(): Promise<void> {
     await Promise.all(
       this.redisServers.map(async (server) => await server.stop()),
     );

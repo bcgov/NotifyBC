@@ -20,6 +20,10 @@ import { Connection } from 'mongoose';
 import { AppModule } from 'src/app.module';
 import { CommonService } from 'src/common/common.service';
 import { AppConfigService } from 'src/config/app-config.service';
+import { EmailQueueConsumer } from 'src/queue/email-queue-consumer';
+import { NotificationEventsListener } from 'src/queue/notification-events-listener';
+import { NotificationQueueConsumer } from 'src/queue/notification-queue-consumer';
+import { SmsQueueConsumer } from 'src/queue/sms-queue-consumer';
 import { setupApp } from 'src/main';
 import supertest from 'supertest';
 import TestAgent from 'supertest/lib/agent';
@@ -48,6 +52,14 @@ export async function setupApplication(extraConfigs?) {
   await setupApp(app);
   app.enableShutdownHooks();
   await app.init();
+  if (process.env.NOTIFYBC_NODE_ROLE !== 'primary') {
+    await Promise.all([
+      app.get(EmailQueueConsumer).worker.waitUntilReady(),
+      app.get(NotificationQueueConsumer).worker.waitUntilReady(),
+      app.get(SmsQueueConsumer).worker.waitUntilReady(),
+      app.get(NotificationEventsListener).queueEvents.waitUntilReady(),
+    ]);
+  }
   const client = supertest(app.getHttpServer());
   return { app, client };
 }

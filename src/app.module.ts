@@ -13,7 +13,12 @@
 // limitations under the License.
 
 import { BullModule } from '@nestjs/bullmq';
-import { Logger, MiddlewareConsumer, Module } from '@nestjs/common';
+import {
+  Logger,
+  MiddlewareConsumer,
+  Module,
+  OnApplicationShutdown,
+} from '@nestjs/common';
 import { MongooseModule } from '@nestjs/mongoose';
 import { promisify } from 'util';
 import { AdministratorsModule } from './api/administrators/administrators.module';
@@ -137,15 +142,20 @@ import { RssModule } from './rss/rss.module';
   ],
   providers: [SwaggerService, AppService],
 })
-export class AppModule {
+export class AppModule implements OnApplicationShutdown {
   readonly middlewareConfigs;
   readonly appConfig;
   constructor(
     middlewareConfigService: MiddlewareConfigService,
     appConfigService: AppConfigService,
+    private readonly shutdownService: ShutdownService,
   ) {
     this.middlewareConfigs = middlewareConfigService.get();
     this.appConfig = appConfigService.get();
+  }
+
+  async onApplicationShutdown(): Promise<void> {
+    await this.shutdownService.stopRedisServers();
   }
 
   async configure(consumer: MiddlewareConsumer) {
