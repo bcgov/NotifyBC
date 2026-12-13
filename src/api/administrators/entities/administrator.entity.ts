@@ -14,7 +14,7 @@
 
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { ApiHideProperty, ApiProperty } from '@nestjs/swagger';
-import { AnyObject, HydratedDocument } from 'mongoose';
+import type { AnyObject, HydratedDocument } from 'mongoose';
 import { BaseEntity, BaseSchemaOptions } from 'src/api/common/base.entity';
 import { AccessToken } from './access-token.entity';
 

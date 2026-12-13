@@ -19,7 +19,10 @@ const myQueue = new Queue(queueName, {
 });
 
 function rateLimit(queueName: string, fn: (...args: any[]) => Promise<any>) {
-  return async function (...args: any[]): Promise<any> {
+  return async function (
+    this: ThisParameterType<typeof fn>,
+    ...args: any[]
+  ): Promise<any> {
     return new Promise(async (resolve, reject) => {
       const queueEvents = new QueueEvents(queueName);
       const queuedID = [];

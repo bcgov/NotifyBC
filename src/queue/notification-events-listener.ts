@@ -4,9 +4,9 @@ import {
   QueueEventsHost,
   QueueEventsListener,
 } from '@nestjs/bullmq';
-import { BeforeApplicationShutdown, Injectable, Logger } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import { Job, Queue } from 'bullmq';
-import { pullAll } from 'lodash';
+import lodash from 'lodash';
 import { NotificationsService } from 'src/api/notifications/notifications.service';
 import {
   CommonService,
@@ -16,10 +16,7 @@ import { AppConfigService } from 'src/config/app-config.service';
 
 @QueueEventsListener('n')
 @Injectable()
-export class NotificationEventsListener
-  extends QueueEventsHost
-  implements BeforeApplicationShutdown
-{
+export class NotificationEventsListener extends QueueEventsHost {
   readonly logger = new Logger(NotificationEventsListener.name);
   private readonly appConfig;
   private get guaranteedBroadcastPushDispatchProcessing() {
@@ -60,7 +57,7 @@ export class NotificationEventsListener
       startIdx,
       startIdx + this.broadcastSubscriberChunkSize,
     );
-    pullAll(
+    lodash.pullAll(
       subChunk,
       (notification.dispatch?.failed ?? []).map((e: any) => e.subscriptionId),
     );
@@ -73,9 +70,5 @@ export class NotificationEventsListener
       null,
     );
     job.remove();
-  }
-
-  async beforeApplicationShutdown() {
-    await this.queueEvents.close();
   }
 }

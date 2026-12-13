@@ -14,7 +14,7 @@
 
 import { Injectable, OnApplicationBootstrap } from '@nestjs/common';
 import { InjectConnection } from '@nestjs/mongoose';
-import { Connection } from 'mongoose';
+import type { Connection } from 'mongoose';
 import semver from 'semver';
 import { ConfigurationsService } from 'src/api/configurations/configurations.service';
 

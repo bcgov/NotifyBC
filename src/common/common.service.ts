@@ -17,7 +17,7 @@ import { Inject, Injectable, Logger } from '@nestjs/common';
 import { Queue, QueueEvents } from 'bullmq';
 import dns from 'dns';
 import { Request } from 'express';
-import { get, merge, union } from 'lodash';
+import lodash from 'lodash';
 import net from 'net';
 import { createTransport } from 'nodemailer';
 import pluralize from 'pluralize';
@@ -69,47 +69,83 @@ export class CommonService {
     fn: (...args: any[]) => Promise<any>,
     opts?: { priority?: number },
   ) {
-    return function (...args: any[]): Promise<any> {
-      return new Promise(async (resolve, reject) => {
-        const queueEvents = new QueueEvents(queue.name, {
-          connection: queue.opts.connection,
-          prefix: queue.opts.prefix,
-        });
-        const queuedID = [];
-        const queueEventHandler = async ({ jobId }) => {
-          if (!j?.id) {
-            queuedID.push(jobId);
-            return;
-          }
-          if (jobId !== j?.id) {
-            return;
-          }
-          Logger.debug(
-            `job ${jobId} completed on queueEventsListener for ${j?.id}`,
-            CommonService.name,
-          );
-          try {
-            resolve(await fn.apply(this, args));
-          } catch (ex) {
-            reject(ex);
-          }
-          queueEvents.close();
-        };
-        // IMPORTANT: place queueEvents.on before myQueue.add
-        queueEvents.on('completed', queueEventHandler);
-        queueEvents.on('failed', queueEventHandler);
+    return async function (
+      this: ThisParameterType<typeof fn>,
+      ...args: any[]
+    ): Promise<any> {
+      const queueEvents = new QueueEvents(queue.name, {
+        connection: queue.opts.connection,
+        prefix: queue.opts.prefix,
+      });
+      const queuedIDs: string[] = [];
+      let jobId: string | undefined;
+      let handled = false;
+      let closePromise: Promise<void> | undefined;
+      let resolveCompletion: (value: any) => void;
+      let rejectCompletion: (reason?: any) => void;
+      const completion = new Promise<any>((resolve, reject) => {
+        resolveCompletion = resolve;
+        rejectCompletion = reject;
+      });
+      const closeQueueEvents = () => (closePromise ??= queueEvents.close());
 
+      const complete = async () => {
+        if (handled) return;
+        handled = true;
+        let result: any;
+        let operationError: unknown;
+        let operationFailed = false;
+        try {
+          result = await fn.apply(this, args);
+        } catch (error) {
+          operationError = error;
+          operationFailed = true;
+        }
+        try {
+          await closeQueueEvents();
+        } catch (closeError) {
+          rejectCompletion(
+            operationFailed
+              ? new AggregateError([operationError, closeError])
+              : closeError,
+          );
+          return;
+        }
+        if (operationFailed) rejectCompletion(operationError);
+        else resolveCompletion(result);
+      };
+
+      const queueEventHandler = ({ jobId: completedJobId }) => {
+        if (!jobId) {
+          queuedIDs.push(completedJobId);
+          return;
+        }
+        if (completedJobId !== jobId || handled) return;
+        Logger.debug(
+          `job ${completedJobId} completed on queueEventsListener for ${jobId}`,
+          CommonService.name,
+        );
+        void complete();
+      };
+      queueEvents.on('completed', queueEventHandler);
+      queueEvents.on('failed', queueEventHandler);
+
+      try {
         await queueEvents.waitUntilReady();
-        const j = await queue.add('', undefined, { priority: opts.priority });
-        // extra guard in case queueEvents.on is called before j is assigned.
-        if (queuedID.indexOf(j.id) >= 0) {
+        const job = await queue.add('', undefined, { priority: opts.priority });
+        jobId = job.id;
+        if (queuedIDs.includes(job.id)) await complete();
+        return await completion;
+      } catch (error) {
+        if (!handled) {
           try {
-            resolve(await fn.apply(this, args));
-          } catch (ex) {
-            reject(ex);
+            await closeQueueEvents();
+          } catch (closeError) {
+            throw new AggregateError([error, closeError]);
           }
         }
-      });
+        throw error;
+      }
     };
   }
 
@@ -294,7 +330,7 @@ export class CommonService {
     } catch (ex) {}
     try {
       if (output.match(/(?<!\\){unsubscription_service_names(?<!\\)}/i)) {
-        const serviceNames = union(
+        const serviceNames = lodash.union(
           [subscription.serviceName],
           subscription.unsubscribedAdditionalServices
             ? subscription.unsubscribedAdditionalServices.names
@@ -439,13 +475,13 @@ export class CommonService {
           if (ignoreSubscriptionData || !subData) subData = {};
           switch (tokenParts[0]) {
             case 'subscription':
-              val = get(subData, tokenParts[1]);
+              val = lodash.get(subData, tokenParts[1]);
               break;
             case 'notification':
-              val = get(notification.data ?? {}, tokenParts[1]);
+              val = lodash.get(notification.data ?? {}, tokenParts[1]);
               break;
             default:
-              val = get(notification.data ?? subData, token);
+              val = lodash.get(notification.data ?? subData, token);
           }
           if (val) {
             output = output.replace(e, val);
@@ -467,10 +503,10 @@ export class CommonService {
     });
     let res;
     try {
-      res = merge({}, this.appConfig[configName]);
+      res = lodash.merge({}, this.appConfig[configName]);
     } catch (ex) {}
     try {
-      res = merge({}, res, (data as Configuration).value);
+      res = lodash.merge({}, res, (data as Configuration).value);
     } catch (ex) {}
     return res;
   }

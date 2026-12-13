@@ -26,9 +26,9 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-import { toLower } from 'lodash';
+import lodash from 'lodash';
 
-module.exports = {
+export default {
   rest: {
     basePath: '/api',
     port: 0,
@@ -79,7 +79,9 @@ module.exports = {
           return new Promise((resolve) => {
             setTimeout(() => {
               resolve(
-                toLower(resolvedArgs[0]).indexOf(toLower(resolvedArgs[1])) >= 0,
+                lodash
+                  .toLower(resolvedArgs[0])
+                  .indexOf(lodash.toLower(resolvedArgs[1])) >= 0,
               );
             }, 1000);
           });

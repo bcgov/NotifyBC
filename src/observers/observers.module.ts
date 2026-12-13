@@ -13,6 +13,7 @@
 // limitations under the License.
 
 import { Module } from '@nestjs/common';
+import { DiscoveryModule } from '@nestjs/core';
 import { AdministratorsModule } from 'src/api/administrators/administrators.module';
 import { BouncesModule } from 'src/api/bounces/bounces.module';
 import { ConfigurationsModule } from 'src/api/configurations/configurations.module';
@@ -42,6 +43,7 @@ import { WebAdminConsoleService } from './web-admin-console.service';
     MiddlewareAllService,
   ],
   imports: [
+    DiscoveryModule,
     ConfigurationsModule,
     NotificationsModule,
     SubscriptionsModule,

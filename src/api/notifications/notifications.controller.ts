@@ -41,8 +41,8 @@ import {
 import { FlowJob, FlowProducer, QueueEvents } from 'bullmq';
 import { Request } from 'express';
 import jmespath from 'jmespath';
-import { pick } from 'lodash';
-import { AnyObject, FilterQuery } from 'mongoose';
+import lodash from 'lodash';
+import type { AnyObject, FilterQuery } from 'mongoose';
 import { Role } from 'src/auth/constants';
 import { UserProfile } from 'src/auth/dto/user-profile.dto';
 import { Roles } from 'src/auth/roles.decorator';
@@ -291,36 +291,49 @@ export class NotificationsController {
   }
 
   async waitForFlowJobCompletion(flowJob: FlowJob) {
-    return new Promise(async (resolve, reject) => {
-      const queueEvents = new QueueEvents(flowJob.queueName, {
-        connection: this.flowProducer.opts.connection,
-        prefix: this.flowProducer.opts.prefix,
-      });
-      const queuedID = [];
-      // IMPORTANT: place queueEvents.on before queue add
-      queueEvents.on('completed', async ({ jobId }) => {
-        if (!j?.job?.id) {
-          queuedID.push(jobId);
-          return;
-        }
-        if (jobId !== j?.job.id) {
-          return;
-        }
-        Logger.debug(
-          `job ${jobId} completed on queueEventsListener for ${j?.job.id}`,
-          NotificationsController.name,
-        );
-        try {
-          resolve(null);
-        } catch (ex) {
-          reject(ex);
-        }
-        queueEvents.close();
-      });
+    const queueEvents = new QueueEvents(flowJob.queueName, {
+      connection: this.flowProducer.opts.connection,
+      prefix: this.flowProducer.opts.prefix,
+    });
+    const queuedIDs: string[] = [];
+    let jobId: string | undefined;
+    let handled = false;
+    let closePromise: Promise<void> | undefined;
+    let resolveCompletion: () => void;
+    let rejectCompletion: (reason?: any) => void;
+    const completion = new Promise<void>((resolve, reject) => {
+      resolveCompletion = resolve;
+      rejectCompletion = reject;
+    });
+    const closeQueueEvents = () => (closePromise ??= queueEvents.close());
 
+    const complete = async () => {
+      if (handled) return;
+      handled = true;
+      try {
+        await closeQueueEvents();
+        resolveCompletion();
+      } catch (error) {
+        rejectCompletion(error);
+      }
+    };
+
+    queueEvents.on('completed', ({ jobId: completedJobId }) => {
+      if (!jobId) {
+        queuedIDs.push(completedJobId);
+        return;
+      }
+      if (completedJobId !== jobId || handled) return;
+      Logger.debug(
+        `job ${completedJobId} completed on queueEventsListener for ${jobId}`,
+        NotificationsController.name,
+      );
+      void complete();
+    });
+
+    try {
       await queueEvents.waitUntilReady();
-
-      const j = await this.flowProducer.add(flowJob, {
+      const job = await this.flowProducer.add(flowJob, {
         queuesOptions: {
           [flowJob.queueName]: {
             defaultJobOptions: {
@@ -329,16 +342,19 @@ export class NotificationsController {
           },
         },
       });
-
-      // extra guard in case queueEvents.on is called before j is assigned.
-      if (queuedID.indexOf(j.job.id) >= 0) {
+      jobId = job.job.id;
+      if (queuedIDs.includes(job.job.id)) await complete();
+      await completion;
+    } catch (error) {
+      if (!handled) {
         try {
-          resolve(null);
-        } catch (ex) {
-          reject(ex);
+          await closeQueueEvents();
+        } catch (closeError) {
+          throw new AggregateError([error, closeError]);
         }
       }
-    });
+      throw error;
+    }
   }
 
   async sendPushNotification(data: Notification) {
@@ -452,7 +468,11 @@ export class NotificationsController {
         data.dispatch = data.dispatch ?? {};
         data.dispatch.candidates =
           data.dispatch.candidates ?? subCandidates.map((e) => e.id.toString());
-        data.dispatch.req ??= pick(this.req, ['user', 'protocol', 'hostname']);
+        data.dispatch.req ??= lodash.pick(this.req, [
+          'user',
+          'protocol',
+          'hostname',
+        ]);
         await this.notificationsService.updateById(
           data.id,
           {

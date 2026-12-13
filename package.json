@@ -8,7 +8,7 @@
   "main": "dist/main.js",
   "types": "dist/main.d.ts",
   "engines": {
-    "node": ">=18"
+    "node": "^20.19.0 || ^22.12.0 || >=24.0.0"
   },
   "repository": {
     "type": "git",
@@ -37,13 +37,13 @@
     "test:e2e:cov": "jest --config ./test/jest-e2e.ts --coverage"
   },
   "dependencies": {
-    "@nestjs/bullmq": "^11.0.4",
-    "@nestjs/common": "^11.1.9",
-    "@nestjs/core": "^11.1.9",
-    "@nestjs/mongoose": "^11.0.3",
-    "@nestjs/platform-express": "^11.1.9",
-    "@nestjs/swagger": "^11.2.3",
-    "@nestjs/terminus": "^11.0.0",
+    "@nestjs/bullmq": "^12.0.2",
+    "@nestjs/common": "^12.6.3",
+    "@nestjs/core": "^12.6.3",
+    "@nestjs/mongoose": "^12.0.2",
+    "@nestjs/platform-express": "^12.6.3",
+    "@nestjs/swagger": "^12.1.3",
+    "@nestjs/terminus": "^12.2.1",
     "@vonage/server-sdk": "^3.25.1",
     "async": "^3.2.6",
     "axios": "^1.13.2",
@@ -63,13 +63,13 @@
     "jsonwebtoken": "^9.0.3",
     "lodash": "^4.17.21",
     "mailparser": "^3.9.0",
-    "mongodb-memory-server": "^9.5.0",
+    "mongodb-memory-server": "^12.0.0",
     "mongoose": "^8.9.5",
     "morgan": "^1.10.1",
     "nodemailer": "^7.0.11",
     "pluralize": "^8.0.0",
     "randexp": "^0.5.3",
-    "redis-memory-server": "^0.14.0",
+    "redis-memory-server": "^0.18.1",
     "rxjs": "^7.8.2",
     "semver": "^7.7.3",
     "smtp-server": "^3.16.1",
@@ -79,9 +79,9 @@
   "devDependencies": {
     "@eslint/eslintrc": "^3.3.3",
     "@eslint/js": "^9.39.1",
-    "@nestjs/cli": "^11.0.14",
-    "@nestjs/schematics": "^11.0.9",
-    "@nestjs/testing": "^11.1.9",
+    "@nestjs/cli": "^12.0.15",
+    "@nestjs/schematics": "^12.0.17",
+    "@nestjs/testing": "^12.6.3",
     "@testcontainers/redis": "^11.9.0",
     "@types/bcryptjs": "^3.0.0",
     "@types/express": "^5.0.6",
@@ -89,8 +89,8 @@
     "@types/lodash": "^4.17.21",
     "@types/node": "^24.10.1",
     "@types/supertest": "^6.0.3",
-    "@typescript-eslint/eslint-plugin": "^8.48.1",
-    "@typescript-eslint/parser": "^8.48.1",
+    "@typescript-eslint/eslint-plugin": "^8.75.0",
+    "@typescript-eslint/parser": "^8.75.0",
     "commander": "^14.0.2",
     "cross-env": "^10.1.0",
     "csvtojson": "^2.0.14",
@@ -102,9 +102,9 @@
     "prettier": "^3.7.4",
     "source-map-support": "^0.5.21",
     "supertest": "^7.1.4",
-    "ts-jest": "^29.4.6",
+    "ts-jest": "^29.4.15",
     "ts-node": "^10.9.2",
-    "typescript": "^5.9.3"
+    "typescript": "^6.0.3"
   },
   "jest": {
     "moduleFileExtensions": [

@@ -43,8 +43,8 @@ import {
 } from '@nestjs/swagger';
 import crypto from 'crypto';
 import { Request, Response } from 'express';
-import { merge } from 'lodash';
-import { AnyObject, FilterQuery } from 'mongoose';
+import lodash from 'lodash';
+import type { AnyObject, FilterQuery } from 'mongoose';
 import RandExp from 'randexp';
 import { Role } from 'src/auth/constants';
 import { UserProfile } from 'src/auth/dto/user-profile.dto';
@@ -486,7 +486,7 @@ export class SubscriptionsController {
       req,
     );
     if (!instance) throw new HttpException(undefined, HttpStatus.NOT_FOUND);
-    const filteredData = merge({}, instance);
+    const filteredData = lodash.merge({}, instance);
     if (
       subscription.userChannelId &&
       filteredData.userChannelId !== subscription.userChannelId

@@ -1,26 +1,19 @@
 import { Injectable } from '@nestjs/common';
-import {
-  HealthCheckError,
-  HealthIndicator,
-  HealthIndicatorResult,
-} from '@nestjs/terminus';
+import { HealthIndicatorService } from '@nestjs/terminus';
 import { ConfigurationsService } from '../configurations/configurations.service';
 
 @Injectable()
-export class ConfigHealthService extends HealthIndicator {
-  constructor(readonly configurationsService: ConfigurationsService) {
-    super();
-  }
+export class ConfigHealthService {
+  constructor(
+    readonly configurationsService: ConfigurationsService,
+    private readonly healthIndicatorService: HealthIndicatorService,
+  ) {}
 
-  async isHealthy(key: string): Promise<HealthIndicatorResult> {
+  async isHealthy(key: string) {
     const count = (await this.configurationsService.count()).count;
-
-    const isHealthy = count >= 2 ? true : false;
-    const result = this.getStatus(key, isHealthy, { count });
-
-    if (isHealthy) {
-      return result;
-    }
-    throw new HealthCheckError('config item count error', result);
+    const indicator = this.healthIndicatorService.check(key);
+    return count >= 2
+      ? indicator.up({ count })
+      : indicator.down({ count, message: 'config item count error' });
   }
 }

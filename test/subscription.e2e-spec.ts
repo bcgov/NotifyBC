@@ -13,7 +13,7 @@
 // limitations under the License.
 
 import { NestExpressApplication } from '@nestjs/platform-express';
-import { merge } from 'lodash';
+import lodash from 'lodash';
 import { ConfigurationsService } from 'src/api/configurations/configurations.service';
 import { Subscription } from 'src/api/subscriptions/entities/subscription.entity';
 import { SubscriptionsService } from 'src/api/subscriptions/subscriptions.service';
@@ -1192,7 +1192,7 @@ describe('POST /subscriptions/swift', () => {
   beforeAll(async function () {
     appConfig = app.get<AppConfigService>(AppConfigService).get();
     origSmsConfig = appConfig.sms;
-    const newSmsConfig = merge({}, origSmsConfig, {
+    const newSmsConfig = lodash.merge({}, origSmsConfig, {
       providerSettings: { swift: { notifyBCSwiftKey: '12345' } },
     });
     appConfig.sms = newSmsConfig;

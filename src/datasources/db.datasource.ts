@@ -1,4 +1,6 @@
 import path from 'path';
-module.exports = {
-  dbPath: path.join(__dirname, '..', '..', 'server/database'),
+export default {
+  ...(process.env.NODE_ENV === 'test'
+    ? {}
+    : { dbPath: path.join(__dirname, '..', '..', 'server/database') }),
 };

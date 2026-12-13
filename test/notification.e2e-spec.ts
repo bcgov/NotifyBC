@@ -16,7 +16,7 @@ import { HttpException, HttpStatus } from '@nestjs/common';
 import { NestExpressApplication } from '@nestjs/platform-express';
 import axios from 'axios';
 import dns from 'dns';
-import { merge } from 'lodash';
+import lodash from 'lodash';
 import mailer from 'nodemailer/lib/mailer';
 import { BouncesService } from 'src/api/bounces/bounces.service';
 import { NotificationsService } from 'src/api/notifications/notifications.service';
@@ -742,7 +742,7 @@ describe('POST /notifications', () => {
     await runAsSuperAdmin(async () => {
       const appConfig = app.get<AppConfigService>(AppConfigService).get();
       const origNotificationConfig = appConfig.notification;
-      const newNotificationConfig = merge({}, origNotificationConfig, {
+      const newNotificationConfig = lodash.merge({}, origNotificationConfig, {
         broadcastSubscriberChunkSize: 1,
       });
       appConfig.notification = newNotificationConfig;
@@ -781,7 +781,7 @@ describe('POST /notifications', () => {
     await runAsSuperAdmin(async () => {
       const appConfig = app.get<AppConfigService>(AppConfigService).get();
       const origNotificationConfig = appConfig.notification;
-      const newNotificationConfig = merge({}, origNotificationConfig, {
+      const newNotificationConfig = lodash.merge({}, origNotificationConfig, {
         broadcastSubscriberChunkSize: 1,
       });
       appConfig.notification = newNotificationConfig;
@@ -868,7 +868,7 @@ describe('POST /notifications', () => {
     await runAsSuperAdmin(async () => {
       const appConfig = app.get<AppConfigService>(AppConfigService).get();
       const origNotificationConfig = appConfig.notification;
-      const newNotificationConfig = merge({}, origNotificationConfig, {
+      const newNotificationConfig = lodash.merge({}, origNotificationConfig, {
         broadcastSubscriberChunkSize: 1,
       });
       appConfig.notification = newNotificationConfig;
@@ -1001,7 +1001,7 @@ describe('POST /notifications', () => {
     await runAsSuperAdmin(async () => {
       const appConfig = app.get<AppConfigService>(AppConfigService).get();
       const origNotificationConfig = appConfig.notification;
-      const newNotificationConfig = merge({}, origNotificationConfig, {
+      const newNotificationConfig = lodash.merge({}, origNotificationConfig, {
         broadcastSubscriberChunkSize: 1,
         logSkippedBroadcastPushDispatches: true,
       });
@@ -1136,10 +1136,10 @@ describe('POST /notifications', () => {
         const appConfig = app.get<AppConfigService>(AppConfigService).get();
         const origNotificationConfig = appConfig.notification;
         const origEmailConfig = appConfig.email;
-        const newNotificationConfig = merge({}, origNotificationConfig, {
+        const newNotificationConfig = lodash.merge({}, origNotificationConfig, {
           guaranteedBroadcastPushDispatchProcessing: false,
         });
-        const newEmailConfig = merge({}, origEmailConfig, {
+        const newEmailConfig = lodash.merge({}, origEmailConfig, {
           bounce: { enabled: false },
         });
         appConfig.notification = newNotificationConfig;
@@ -1198,7 +1198,7 @@ describe('POST /notifications', () => {
     await runAsSuperAdmin(async () => {
       const appConfig = app.get<AppConfigService>(AppConfigService).get();
       const origEmailConfig = appConfig.email;
-      const newEmailConfig = merge({}, origEmailConfig, {
+      const newEmailConfig = lodash.merge({}, origEmailConfig, {
         bounce: { enabled: false },
       });
       appConfig.email = newEmailConfig;
@@ -1229,7 +1229,7 @@ describe('POST /notifications', () => {
     await runAsSuperAdmin(async () => {
       const appConfig = app.get<AppConfigService>(AppConfigService).get();
       const origEmailConfig = appConfig.email;
-      const newEmailConfig = merge({}, origEmailConfig, {
+      const newEmailConfig = lodash.merge({}, origEmailConfig, {
         inboundSmtpServer: {
           domain: null,
         },
@@ -1264,7 +1264,7 @@ describe('POST /notifications', () => {
       await runAsSuperAdmin(async () => {
         const appConfig = app.get<AppConfigService>(AppConfigService).get();
         const origNotificationConfig = appConfig.notification;
-        const newNotificationConfig = merge({}, origNotificationConfig, {
+        const newNotificationConfig = lodash.merge({}, origNotificationConfig, {
           broadcastSubscriberChunkSize: 1,
           guaranteedBroadcastPushDispatchProcessing: false,
         });

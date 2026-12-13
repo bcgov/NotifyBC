@@ -27,8 +27,8 @@ export class WebAdminConsoleService implements OnModuleInit {
   onModuleInit() {
     AppService.app.engine('html', ejs.renderFile);
     AppService.app.setViewEngine('html');
-    const viewRelDir = '../../client/dist';
-    AppService.app.set('views', join(__dirname, viewRelDir));
+    const viewDir = join(__dirname, '../../client/dist');
+    AppService.app.set('views', viewDir);
 
     const indexRenderer = (_request: Request, response: Response) => {
       response.render('index.html', {
@@ -41,11 +41,9 @@ export class WebAdminConsoleService implements OnModuleInit {
     };
     AppService.app.use(/^\/(index\.html)?$/, indexRenderer);
     // Serve static files in the client folder
-    AppService.app.use(express.static(join(__dirname, viewRelDir)));
+    AppService.app.use(express.static(viewDir));
     AppService.app.use(
-      express.static(
-        join(__dirname, viewRelDir, '../node_modules/@iframe-resizer/child'),
-      ),
+      express.static(join(viewDir, '../node_modules/@iframe-resizer/child')),
     );
 
     // fallback to index for all non restApiRoot requests

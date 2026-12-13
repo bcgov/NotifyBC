@@ -12,11 +12,11 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-import { DEFAULT_DB_CONNECTION } from '@nestjs/mongoose/dist/mongoose.constants';
+import { getConnectionToken } from '@nestjs/mongoose';
 import { NestExpressApplication } from '@nestjs/platform-express';
 import { Test, TestingModule } from '@nestjs/testing';
-import { merge } from 'lodash';
-import { Connection } from 'mongoose';
+import lodash from 'lodash';
+import type { Connection } from 'mongoose';
 import { AppModule } from 'src/app.module';
 import { CommonService } from 'src/common/common.service';
 import { AppConfigService } from 'src/config/app-config.service';
@@ -48,7 +48,7 @@ export async function setupApplication(extraConfigs?) {
   }).compile();
   const app = moduleFixture.createNestApplication<NestExpressApplication>();
   const appConfig = app.get<AppConfigService>(AppConfigService).get();
-  merge(appConfig, extraConfigs);
+  lodash.merge(appConfig, extraConfigs);
   await setupApp(app);
   app.enableShutdownHooks();
   await app.init();
@@ -83,7 +83,7 @@ beforeEach(function () {
 });
 
 afterEach(async () => {
-  const connection: Connection = app.get(DEFAULT_DB_CONNECTION);
+  const connection: Connection = app.get(getConnectionToken());
   await connection.dropDatabase();
   await connection.syncIndexes();
 });

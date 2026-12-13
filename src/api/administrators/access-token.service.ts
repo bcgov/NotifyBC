@@ -16,7 +16,7 @@ import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import cryptoRandomString from 'crypto-random-string';
 import { Request } from 'express';
-import { AnyObject, Model } from 'mongoose';
+import type { AnyObject, Model } from 'mongoose';
 import { BaseService } from '../common/base.service';
 import { AdministratorsService } from './administrators.service';
 import { AdminUserProfile } from './constants';
@@ -56,7 +56,7 @@ export class AccessTokenService extends BaseService<AccessToken> {
       userProfile = this.administratorsService.convertToUserProfile(user);
     } catch (error) {
       throw new HttpException(
-        `Error verifying token : ${error.message}`,
+        `Error verifying token : ${error instanceof Error ? error.message : String(error)}`,
         HttpStatus.UNAUTHORIZED,
       );
     }

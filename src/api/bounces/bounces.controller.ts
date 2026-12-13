@@ -31,7 +31,7 @@ import {
   ApiOkResponse,
   ApiTags,
 } from '@nestjs/swagger';
-import { FilterQuery } from 'mongoose';
+import type { FilterQuery } from 'mongoose';
 import { Role } from 'src/auth/constants';
 import { Roles } from 'src/auth/roles.decorator';
 import { FilterDto } from '../common/dto/filter.dto';

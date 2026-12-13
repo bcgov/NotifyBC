@@ -194,4 +194,4 @@ if (config.tls.key && config.tls.cert) {
     config.tls.clientCertificateEnabled = true;
   }
 }
-module.exports = config;
+export default config;
