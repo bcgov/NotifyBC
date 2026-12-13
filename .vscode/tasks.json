@@ -1,0 +1,19 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Start Redis",
+      "type": "process",
+      "command": "docker",
+      "args": ["run", "-d", "--rm", "--name", "notifybc-debug-redis", "-p", "6379:6379", "redis"],
+      "problemMatcher": []
+    },
+    {
+      "label": "Stop Redis",
+      "type": "process",
+      "command": "docker",
+      "args": ["stop", "notifybc-debug-redis"],
+      "problemMatcher": []
+    }
+  ]
+}
