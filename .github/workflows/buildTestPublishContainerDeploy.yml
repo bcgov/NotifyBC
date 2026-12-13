@@ -12,61 +12,61 @@ on:
 env:
   notifyBCContainerTag: latest
 jobs:
-  install-build-lint-and-test:
+  install-build-lint-test-and-publish:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
     steps:
       - name: Checkout 🛎️
         uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v4
-        with:
-          node-version: ${{ vars.NODE_VERSION }}
-      - name: Install, build, lint and test:e2e 🔧
+      # GitHub Actions cannot build jobs.container directly from a Dockerfile.
+      - name: Build CI container from Dockerfile
+        run: docker build --build-arg nodeVersion=${{ vars.NODE_VERSION }} --target compiled --tag notifybc-ci .
+      - name: Lint and test:e2e 🔧
         run: |
-          npm install
-          npm run build
-          npm run lint
-          npm run test:e2e
-  publish-container:
-    if: ${{ github.repository == 'bcgov/NotifyBC' && github.event_name != 'pull_request' }}
-    needs: install-build-lint-and-test
-    runs-on: ubuntu-latest
-    steps:
+          docker run --rm \
+            --group-add "$(stat -c '%g' /var/run/docker.sock)" \
+            --volume /var/run/docker.sock:/var/run/docker.sock \
+            notifybc-ci \
+            sh -c 'npm run lint && npm run test:e2e'
+      # Reuse the tested compiled stage before tag files change the build context.
+      - name: Build runtime container
+        if: ${{ github.repository == 'bcgov/NotifyBC' && github.event_name != 'pull_request' }}
+        run: docker build --build-arg nodeVersion=${{ vars.NODE_VERSION }} --tag notifybc-runtime .
       - name: Update notifyBCContainerTag for tags
-        if: ${{ startsWith(github.ref, 'refs/tags/') }}
+        if: ${{ github.repository == 'bcgov/NotifyBC' && github.event_name != 'pull_request' && startsWith(github.ref, 'refs/tags/') }}
         run: echo notifyBCContainerTag=$(echo $GITHUB_REF | cut -d / -f 3 | cut -d v -f 2- | cut -d . -f 1,2) >> $GITHUB_ENV
       - name: Update notifyBCContainerTag for branches
-        if: ${{ startsWith(github.ref, 'refs/heads/') && github.ref != 'refs/heads/main' }}
+        if: ${{ github.repository == 'bcgov/NotifyBC' && github.event_name != 'pull_request' && startsWith(github.ref, 'refs/heads/') && github.ref != 'refs/heads/main' }}
         run: echo notifyBCContainerTag=$(echo $GITHUB_REF | cut -d / -f 3) >> $GITHUB_ENV
       - name: Save $notifyBCContainerTag to file
+        if: ${{ github.repository == 'bcgov/NotifyBC' && github.event_name != 'pull_request' }}
         run: |
           echo $notifyBCContainerTag > notifyBCContainerTag.txt
       - name: Upload notifyBCContainerTag
-        if: ${{ startsWith(github.ref, 'refs/heads/') }}
+        if: ${{ github.repository == 'bcgov/NotifyBC' && github.event_name != 'pull_request' && startsWith(github.ref, 'refs/heads/') }}
         uses: actions/upload-artifact@v4
         with:
           name: notifyBCContainerTag
           path: notifyBCContainerTag.txt
-      - name: Checkout 🛎️
-        uses: actions/checkout@v4
-        with:
-          persist-credentials: false
       - name: Login to GitHub Container Registry
+        if: ${{ github.repository == 'bcgov/NotifyBC' && github.event_name != 'pull_request' }}
         uses: docker/login-action@v3
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
       - name: Publish Container 🚀
-        uses: docker/build-push-action@v6
-        with:
-          push: true
-          tags: ghcr.io/bcgov/notify-bc:${{ env.notifyBCContainerTag }}
-          build-args: nodeVersion=${{ vars.NODE_VERSION }}
+        if: ${{ github.repository == 'bcgov/NotifyBC' && github.event_name != 'pull_request' }}
+        run: |
+          docker tag notifybc-runtime ghcr.io/bcgov/notify-bc:${{ env.notifyBCContainerTag }}
+          docker push ghcr.io/bcgov/notify-bc:${{ env.notifyBCContainerTag }}
   deploy:
     if: ${{ github.repository == 'bcgov/NotifyBC' && github.event_name == 'push' }}
-    needs: publish-container
+    needs: install-build-lint-test-and-publish
     runs-on: ubuntu-latest
     steps:
       - name: Checkout 🛎️
@@ -76,7 +76,9 @@ jobs:
       - name: Create values.ocp4.dev.local.yaml
         run: echo "${{ secrets.VALUES_OCP4_DEV_LOCAL_YAML }}" > helm/values.ocp4.dev.local.yaml
       - name: Install oc
-        uses: redhat-actions/oc-installer@v1
+        uses: redhat-actions/openshift-tools-installer@v1
+        with:
+          oc: latest
       - name: Authenticate to OCP4 and set context
         uses: redhat-actions/oc-login@v1
         with:
