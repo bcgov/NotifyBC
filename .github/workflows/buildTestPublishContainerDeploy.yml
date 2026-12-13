@@ -32,6 +32,10 @@ jobs:
             --volume /var/run/docker.sock:/var/run/docker.sock \
             notifybc-ci \
             sh -c 'npm run lint && npm run test:e2e'
+      - name: Test console layout
+        run: |
+          docker run --rm --user root notifybc-ci \
+            sh -c 'cd client && npx playwright install --with-deps chromium && npm run test:visual'
       # Reuse the tested compiled stage before tag files change the build context.
       - name: Build runtime container
         if: ${{ github.repository == 'bcgov/NotifyBC' && github.event_name != 'pull_request' }}

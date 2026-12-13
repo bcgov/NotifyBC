@@ -57,7 +57,7 @@
         false-icon="mdi-weather-night"
         true-icon="mdi-weather-sunny"
         v-tooltip="'toggle dark/light'"
-        :model-value="this.$vuetify.theme.global.name"
+        :model-value="this.$vuetify.theme.name"
         value="light"
         @click="toggleTheme"
         hide-details
@@ -93,13 +93,11 @@ export default {
   }),
   methods: {
     toggleTheme: function () {
-      this.$vuetify.theme.global.name = this.$vuetify.theme.global.current.dark
+      const name = this.$vuetify.theme.current.dark
         ? 'light'
         : 'dark';
-      localStorage.setItem(
-        'notifyBcWebConsoleTheme',
-        this.$vuetify.theme.global.name,
-      );
+      this.$vuetify.theme.change(name);
+      localStorage.setItem('notifyBcWebConsoleTheme', name);
     },
   },
 };

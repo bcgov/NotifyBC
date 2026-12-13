@@ -11,6 +11,8 @@ npm-debug.log
 /helm
 notifyBC.code-workspace
 /coverage/
+/client/test-results/
+/client/playwright-report/
 windows-service.js
 /server/database/
 !/server/database/.keep
