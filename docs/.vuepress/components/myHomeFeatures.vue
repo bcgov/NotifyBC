@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { usePageFrontmatter } from 'vuepress/client';
-import type { DefaultThemeHomePageFrontmatter } from '../../shared/index.js';
+import type { ClassicThemeHomePageFrontmatter } from '@vuepress/theme-classic';
 
-const frontmatter = usePageFrontmatter<DefaultThemeHomePageFrontmatter>();
+const frontmatter = usePageFrontmatter<ClassicThemeHomePageFrontmatter>();
 
 const features = computed(() => frontmatter.value.features ?? []);
 </script>
@@ -19,7 +19,7 @@ const features = computed(() => frontmatter.value.features ?? []);
 </template>
 
 <style lang="scss">
-@use '@vuepress/theme-default/lib/client/styles/variables' as *;
+@use '@vuepress/theme-classic/styles/variables' as *;
 
 .vp-features {
   display: flex;

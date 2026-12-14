@@ -1,7 +1,7 @@
 import { viteBundler } from '@vuepress/bundler-vite';
 import { docsearchPlugin } from '@vuepress/plugin-docsearch';
 import { markdownChartPlugin } from '@vuepress/plugin-markdown-chart';
-import { defaultTheme } from '@vuepress/theme-default';
+import { classicTheme } from '@vuepress/theme-classic';
 import { getDirname, path } from '@vuepress/utils';
 import markdownItInclude from 'markdown-it-include';
 import { defineUserConfig } from 'vuepress';
@@ -10,7 +10,14 @@ const __dirname = getDirname(import.meta.url);
 
 const base = `/NotifyBC${process.env.notifyBCDocVersion_PATH || '/'}`;
 export default defineUserConfig({
-  bundler: viteBundler(),
+  bundler: viteBundler({
+    viteOptions: {
+      // Mermaid's CommonJS dependencies need pre-bundling in the dev server.
+      optimizeDeps: { include: ['mermaid'] },
+      // The classic theme helper imports VuePress client modules during SSR.
+      ssr: { noExternal: ['@vuepress/theme-helper'] },
+    },
+  }),
 
   base,
   /**
@@ -61,7 +68,7 @@ export default defineUserConfig({
     docsearchPlugin({
       apiKey: process.env.ALGOLIA_API_KEY,
       appId: process.env.ALGOLIA_APP_ID,
-      indexName: 'notifybc',
+      indices: ['notifybc'],
       indexBase: '/NotifyBC/',
     }),
     markdownChartPlugin({
@@ -90,7 +97,7 @@ export default defineUserConfig({
    *
    * ref：https://v1.vuepress.vuejs.org/theme/default-theme-config.html
    */
-  theme: defaultTheme({
+  theme: classicTheme({
     repo: packageJson.repository.url,
     packageJson,
     logo: '/img/logo.svg',
