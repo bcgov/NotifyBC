@@ -60,10 +60,36 @@ Git; selecting a released version opens the published documentation.
 
 ## Build Bitnami Container Images
 
-Following images are built from respective subfolder of [source code](https://github.com/bitnami/containers/tree/main/bitnami)
+The container workflow builds and publishes missing image tags from pinned
+revisions of the [Bitnami container sources](https://github.com/bitnami/containers):
 
 - [notify-bc-mongodb](https://github.com/bcgov/NotifyBC/pkgs/container/notify-bc-mongodb) - mongodb
 - [notify-bc-redis](https://github.com/bcgov/NotifyBC/pkgs/container/notify-bc-redis) - redis
 - [notify-bc-redis-sentinel](https://github.com/bcgov/NotifyBC/pkgs/container/notify-bc-redis-sentinel) - redis-sentinel
 
-Linux with latest version of Docker maybe necessary for successful build.
+The tags are specified in `helm/values.yaml`. The dependency charts currently
+default to `latest`, so removing these overrides would not select the versions
+in their chart metadata. When updating a tag, also update the corresponding
+`sourceRef` in the workflow to a Bitnami commit whose Dockerfile builds that
+exact version. The build checks the Dockerfile version before publishing.
+Registry lookup failures fail the job rather than being treated as missing
+tags. The workflow runs only in `bcgov/NotifyBC` outside pull requests, and
+deployment waits for these images.
+
+To find a `sourceRef`:
+
+1. Find the history of the image's Dockerfile in the Bitnami repository. For
+   example, use the [Redis 8.4 Dockerfile commit history](https://api.github.com/repos/bitnami/containers/commits?path=bitnami%2Fredis%2F8.4%2Fdebian-12%2FDockerfile&per_page=100).
+   Replace `redis` and `8.4` with the image name and the tag's major and minor
+   versions. The history also includes files removed from the current branch.
+2. Find a release commit for the exact tag and copy its full `sha` value.
+   For example, Redis `8.4.0` uses
+   [`681779b47cac15a23d19bf922ef2490c3b547e0a`](https://github.com/bitnami/containers/commit/681779b47cac15a23d19bf922ef2490c3b547e0a).
+   Check additional pages of history if necessary.
+3. Inspect `bitnami/<image>/<major.minor>/debian-12/Dockerfile` at that
+   commit and confirm its `ENV APP_VERSION` matches the tag exactly. Copy the
+   SHA into that image's `sourceRef` in the workflow. Check Redis and Redis
+   Sentinel separately, even if they use the same version.
+
+The upstream Dockerfiles download prebuilt Bitnami components during the
+build; those downloads and the base image must remain available.
