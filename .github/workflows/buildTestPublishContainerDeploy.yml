@@ -38,8 +38,11 @@ jobs:
             sh -c 'cd client && npx playwright install --with-deps chromium && npm run test:visual'
       # Reuse the tested compiled stage before tag files change the build context.
       - name: Build runtime container
-        if: ${{ github.repository == 'bcgov/NotifyBC' && github.event_name != 'pull_request' }}
         run: docker build --build-arg nodeVersion=${{ vars.NODE_VERSION }} --tag notifybc-runtime .
+      - name: Test runtime entry point with an OpenShift UID
+        run: |
+          docker run --rm --user 10001:0 --entrypoint node \
+            notifybc-runtime -e 'require("./dist/main.js")'
       - name: Update notifyBCContainerTag for tags
         if: ${{ github.repository == 'bcgov/NotifyBC' && github.event_name != 'pull_request' && startsWith(github.ref, 'refs/tags/') }}
         run: echo notifyBCContainerTag=$(echo $GITHUB_REF | cut -d / -f 3 | cut -d v -f 2- | cut -d . -f 1,2) >> $GITHUB_ENV
