@@ -23,5 +23,10 @@ export default defineConfig({
       url: 'http://127.0.0.1:18772',
       reuseExistingServer: false,
     },
+    {
+      command: 'node test/browser/swagger-server.mjs',
+      url: 'http://127.0.0.1:18773/api/explorer',
+      reuseExistingServer: false,
+    },
   ],
 });

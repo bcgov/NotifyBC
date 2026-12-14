@@ -15,40 +15,61 @@
  -->
 <template>
   <div>
-    <iframe id="nb-api-explorer" v-resized :src="ApiExplorerUrlPrefix"></iframe>
+    <p v-if="resizeError" role="alert">
+      The API explorer could not be displayed or resized.
+      <a :href="ApiExplorerUrlPrefix" target="_blank" rel="noopener">
+        Open the API explorer directly.
+      </a>
+    </p>
+    <iframe
+      id="nb-api-explorer"
+      :src="ApiExplorerUrlPrefix"
+      @load="resizeExplorer"
+    ></iframe>
   </div>
 </template>
 <script>
-import iframeResize from '@iframe-resizer/parent';
+import { markRaw } from 'vue';
+
 export default {
   data: function () {
     return {
       ApiExplorerUrlPrefix: `${window.apiUrlPrefix || '/api'}/explorer`,
+      resizeObserver: null,
+      resizeError: false,
     };
   },
-
-  directives: {
-    // enables v-resize in template
-    resized: {
-      mounted: (el) => {
-        el.addEventListener('load', (ev) => {
-          // credit: - [iframe-resizer](https://iframe-resizer.com/)
-          iframeResize({ license: 'GPLv3' }, el);
-          const new_style_element = document.createElement('style');
-          new_style_element.textContent =
-            '.swagger-ui .dialog-ux .modal-ux {top: 10px; transform: translate(-50%);}';
-          ev.target.contentDocument.head.appendChild(new_style_element);
-        });
-      },
-      unmounted: function (el) {
-        el.iFrameResizer.disconnect();
-      },
+  methods: {
+    resizeExplorer(event) {
+      this.resizeObserver?.disconnect();
+      this.resizeObserver = null;
+      const frame = event.target;
+      const doc = frame.contentDocument;
+      if (!doc?.body || !doc.getElementById('swagger-ui') || !window.ResizeObserver) {
+        this.resizeError = true;
+        return;
+      }
+      this.resizeError = false;
+      const style = doc.createElement('style');
+      style.textContent =
+        'html {overflow-y: hidden;} ' +
+        '.swagger-ui .dialog-ux .modal-ux {top: 10px; transform: translate(-50%);}';
+      doc.head.appendChild(style);
+      const body = doc.body;
+      this.resizeObserver = markRaw(new ResizeObserver(() => {
+        frame.style.height = `${Math.ceil(body.getBoundingClientRect().height)}px`;
+      }));
+      this.resizeObserver.observe(body);
     },
+  },
+  beforeUnmount() {
+    this.resizeObserver?.disconnect();
   },
 };
 </script>
 <style scoped>
 iframe {
+  display: block;
   min-width: 100%;
   width: 1px;
   border: none;
