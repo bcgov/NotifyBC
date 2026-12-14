@@ -3,6 +3,8 @@
 # Declare variables to be passed into your templates.
 
 global:
+  # The source-built Debian images do not include Bitnami Secure Images FIPS modules.
+  defaultFips: 'off'
   security:
     # necessary to use custom hosted Bitnami images such as
     # ghcr.io/bcgov/notify-bc-mongodb
@@ -95,7 +97,7 @@ mongodb:
   image:
     registry: ghcr.io
     repository: bcgov/notify-bc-mongodb
-    tag: 8.2.3
+    tag: 8.3.11
   architecture: replicaset
   replicaCount: 3
   auth:
@@ -110,10 +112,6 @@ mongodb:
   # default of 500MB too high for default PVC size of 1Gi
   extraFlags:
     - '--setParameter indexBuildMinAvailableDiskSpaceMB=0'
-  podSecurityContext:
-    enabled: false
-  containerSecurityContext:
-    enabled: false
   arbiter:
     enabled: false
   readinessProbe:
@@ -161,12 +159,12 @@ redis:
   image:
     registry: ghcr.io
     repository: bcgov/notify-bc-redis
-    tag: 8.4.0
+    tag: 8.10.3
   sentinel:
     image:
       registry: ghcr.io
       repository: bcgov/notify-bc-redis-sentinel
-      tag: 8.4.0
+      tag: 8.10.3
     enabled: true
     downAfterMilliseconds: 4000
     failoverTimeout: 2000

@@ -7,6 +7,29 @@ next: /docs/conduct/
 
 Major version can only be upgraded incrementally from immediate previous major version, i.e. from _N_ to _N+1_.
 
+## Helm chart 6.5.0
+
+The MongoDB dependency is upgraded from chart 18.1.20 to 19.3.3 and the Redis dependency from 24.1.0 to 28.3.20. Both dependencies now use Bitnami's OCI registry. The packaged dependency archives are included; use Helm 3.8 or newer if rebuilding them with `helm dependency build helm`.
+
+The source-built GHCR images are upgraded from MongoDB 8.2.3 to 8.3.11 and Redis/Sentinel 8.4.0 to 8.10.3. MongoDB 8.3.11 is the latest 8.3 version available in Bitnami's public Debian container sources and matches chart 19.3.3. It is intentionally selected instead of 9.0 so an existing 8.2 deployment with feature compatibility version (FCV) 8.2 needs only one FCV update. Redis/Sentinel use the latest public Debian sources rather than the newer Secure Images used by the chart defaults (8.10.5). The publishing workflow pins the corresponding source commits and publishes these images before deployment. Ensure the new images have been published before installing the chart outside that workflow.
+
+Before upgrading an existing deployment:
+
+1. Back up MongoDB and retain the existing MongoDB root password, application passwords, replica-set key, and Redis password in your Helm values.
+2. Follow [Upgrade 8.2 Replica Set to 8.3](https://www.mongodb.com/docs/manual/release-notes/8.3-upgrade-replica-set/). Verify all members run 8.2, the replica set is healthy, and `db.adminCommand({ getParameter: 1, featureCompatibilityVersion: 1 })` reports FCV `8.2` before upgrading. Upgrade secondaries first, then step down and upgrade the primary; a plain `helm upgrade` does not guarantee this primary-aware order. Once all members run 8.3.11 and have passed verification and a burn-in period, run the single FCV update on the primary:
+
+   ```js
+   db.adminCommand({ setFeatureCompatibilityVersion: '8.3', confirm: true });
+   ```
+
+   No intermediate MongoDB image or second FCV update is needed when starting at 8.2 with FCV 8.2. If the deployment has an older binary version or FCV, complete the prerequisite upgrades first. Test the migration in staging before production; a Helm rollback alone does not undo database format changes.
+
+3. Drain pending notification jobs or plan a maintenance window for Redis. NotifyBC disables Redis persistence by default. When persistence is enabled, back it up and follow the [Bitnami Redis upgrade guidance](https://github.com/bitnami/charts/tree/main/bitnami/redis#upgrading), upgrading replicas before the master where required by RDB compatibility. Custom Sentinel ACL users must also account for chart 26's consolidated ACL Secret and cleartext password format.
+
+The existing Mongoose 9.13.4 / MongoDB Node.js driver 7.9 supports MongoDB 8.3. BullMQ remains on 5.x: [BullMQ supports Redis 6.2 and newer](https://docs.bullmq.io/guide/redis-tm-compatibility/), so a BullMQ major upgrade is not required.
+
+For OpenShift, continue passing `-f helm/platform-specific/openshift.yaml`. It forces restricted-v2 security-context adaptation so OpenShift can assign namespace-specific user and group IDs, while MongoDB now retains the chart's non-root, dropped-capability, seccomp and no-privilege-escalation defaults. FIPS mode is explicitly disabled because the source-built Debian images do not include Bitnami Secure Images FIPS modules.
+
 ## v5 to v6
 
 v6 introduced following backward incompatible changes

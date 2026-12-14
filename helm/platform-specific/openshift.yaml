@@ -1,3 +1,8 @@
+global:
+  compatibility:
+    openshift:
+      adaptSecurityContext: force
+
 service:
   smtp:
     type: ClusterIP
