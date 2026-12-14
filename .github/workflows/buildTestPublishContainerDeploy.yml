@@ -71,9 +71,93 @@ jobs:
         run: |
           docker tag notifybc-runtime ghcr.io/bcgov/notify-bc:${{ env.notifyBCContainerTag }}
           docker push ghcr.io/bcgov/notify-bc:${{ env.notifyBCContainerTag }}
+  publish-bitnami-images:
+    if: ${{ github.repository == 'bcgov/NotifyBC' && github.event_name != 'pull_request' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: mongodb
+            tagPath: mongodb.image.tag
+            sourceRef: b86859ce9ffb13a0671d9687fe3ce45f0d55e9fe
+          - name: redis
+            tagPath: redis.image.tag
+            sourceRef: 681779b47cac15a23d19bf922ef2490c3b547e0a
+          - name: redis-sentinel
+            tagPath: redis.sentinel.image.tag
+            sourceRef: 681779b47cac15a23d19bf922ef2490c3b547e0a
+    concurrency:
+      group: bitnami-image-${{ matrix.name }}
+      cancel-in-progress: false
+    steps:
+      - name: Checkout NotifyBC
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check image tag in GHCR
+        id: image
+        env:
+          IMAGE_NAME: ${{ matrix.name }}
+          TAG_PATH: ${{ matrix.tagPath }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          tag=$(ruby -ryaml -e 'v = YAML.load_file("helm/values.yaml"); ARGV[0].split(".").each { |key| v = v.fetch(key) }; abort "Invalid image tag" unless v.is_a?(String) && v.match?(/\A[0-9]+\.[0-9]+\.[0-9]+\z/); puts v' "$TAG_PATH")
+          image="ghcr.io/bcgov/notify-bc-${IMAGE_NAME}"
+          token=$(curl --fail --silent --show-error --get \
+            --user "${GITHUB_ACTOR}:${GH_TOKEN}" \
+            --data-urlencode "scope=repository:bcgov/notify-bc-${IMAGE_NAME}:pull" \
+            https://ghcr.io/token | jq -er '.token')
+          status=$(curl --silent --show-error --output "$RUNNER_TEMP/manifest.json" --write-out '%{http_code}' \
+            -H "Authorization: Bearer ${token}" \
+            -H 'Accept: application/vnd.oci.image.index.v1+json, application/vnd.oci.image.manifest.v1+json, application/vnd.docker.distribution.manifest.list.v2+json, application/vnd.docker.distribution.manifest.v2+json' \
+            "https://ghcr.io/v2/${image#ghcr.io/}/manifests/${tag}")
+          case "$status" in
+            200) exists=true ;;
+            404)
+              jq -e 'any(.errors[]?; .code == "MANIFEST_UNKNOWN")' "$RUNNER_TEMP/manifest.json" > /dev/null
+              exists=false
+              ;;
+            *) echo "GHCR manifest lookup failed with HTTP ${status}" >&2; cat "$RUNNER_TEMP/manifest.json" >&2; exit 1 ;;
+          esac
+          echo "image=${image}" >> "$GITHUB_OUTPUT"
+          echo "tag=${tag}" >> "$GITHUB_OUTPUT"
+          echo "exists=${exists}" >> "$GITHUB_OUTPUT"
+      - name: Checkout Bitnami container source
+        if: ${{ steps.image.outputs.exists == 'false' }}
+        uses: actions/checkout@v4
+        with:
+          repository: bitnami/containers
+          ref: ${{ matrix.sourceRef }}
+          path: bitnami-containers
+          sparse-checkout: bitnami/${{ matrix.name }}
+          persist-credentials: false
+      - name: Login to GitHub Container Registry
+        if: ${{ steps.image.outputs.exists == 'false' }}
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Build and publish Bitnami image
+        if: ${{ steps.image.outputs.exists == 'false' }}
+        env:
+          IMAGE_NAME: ${{ matrix.name }}
+          IMAGE: ${{ steps.image.outputs.image }}
+          TAG: ${{ steps.image.outputs.tag }}
+        run: |
+          set -euo pipefail
+          context="bitnami-containers/bitnami/${IMAGE_NAME}/${TAG%.*}/debian-12"
+          grep -Fx "ENV APP_VERSION=\"${TAG}\" \\" "${context}/Dockerfile"
+          docker build --tag "${IMAGE}:${TAG}" "$context"
+          docker push "${IMAGE}:${TAG}"
   deploy:
     if: ${{ github.repository == 'bcgov/NotifyBC' && github.event_name == 'push' }}
-    needs: install-build-lint-test-and-publish
+    needs: [install-build-lint-test-and-publish, publish-bitnami-images]
     runs-on: ubuntu-latest
     steps:
       - name: Checkout 🛎️
