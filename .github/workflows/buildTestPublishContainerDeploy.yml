@@ -19,7 +19,7 @@ jobs:
       packages: write
     steps:
       - name: Checkout 🛎️
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
         with:
           persist-credentials: false
       # GitHub Actions cannot build jobs.container directly from a Dockerfile.
@@ -95,7 +95,7 @@ jobs:
       cancel-in-progress: false
     steps:
       - name: Checkout NotifyBC
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
         with:
           persist-credentials: false
       - name: Check image tag in GHCR
@@ -129,7 +129,7 @@ jobs:
           echo "exists=${exists}" >> "$GITHUB_OUTPUT"
       - name: Checkout Bitnami container source
         if: ${{ steps.image.outputs.exists == 'false' }}
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
         with:
           repository: bitnami/containers
           ref: ${{ matrix.sourceRef }}
@@ -161,7 +161,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout 🛎️
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
         with:
           persist-credentials: false
       - name: Create values.ocp4.dev.local.yaml
