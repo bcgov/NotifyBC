@@ -42,7 +42,7 @@ import { FlowJob, FlowProducer, QueueEvents } from 'bullmq';
 import { Request } from 'express';
 import jmespath from 'jmespath';
 import lodash from 'lodash';
-import type { AnyObject, FilterQuery } from 'mongoose';
+import type { AnyObject, QueryFilter as FilterQuery } from 'mongoose';
 import { Role } from 'src/auth/constants';
 import { UserProfile } from 'src/auth/dto/user-profile.dto';
 import { Roles } from 'src/auth/roles.decorator';

@@ -29,7 +29,8 @@ const config: Config = {
     '^.+\\.(t|j)s$': '<rootDir>/test/jest-transformer.cjs',
   },
   transformIgnorePatterns: [
-    '/node_modules/(?!(crypto-random-string|@nestjs/.*))',
+    // The MongoDB driver dynamically imports os; Jest's CommonJS runtime needs it transformed.
+    '/node_modules/(?!(crypto-random-string|@nestjs/.*|mongodb/lib/runtime_adapters\\.js$))',
   ],
   collectCoverageFrom: [
     'src/**/*.{js,ts}',

@@ -36,7 +36,11 @@ import {
 } from '@nestjs/swagger';
 import { genSalt, hash } from 'bcryptjs';
 import lodash from 'lodash';
-import type { Connection, FilterQuery, QueryOptions } from 'mongoose';
+import type {
+  Connection,
+  QueryFilter as FilterQuery,
+  QueryOptions,
+} from 'mongoose';
 import { AuthnStrategy, Role } from 'src/auth/constants';
 import { UserProfile } from 'src/auth/dto/user-profile.dto';
 import { Roles } from 'src/auth/roles.decorator';
