@@ -117,7 +117,8 @@ export const useDefaultStore = defineStore('default', {
       await setAuthorizationHeader(req, this);
       const res = await fetch(url, req);
       if (!res?.ok) {
-        throw `${res.status}: ${res.statusText}`;
+        const detail = await res.text();
+        throw `${res.status}: ${detail || res.statusText}`;
       }
     },
 

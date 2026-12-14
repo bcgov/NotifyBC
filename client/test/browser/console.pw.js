@@ -57,9 +57,16 @@ test('creates an email notification without overlapping message schema errors', 
   const editor = page.locator('#nb-item-editor');
   await editor.locator('[name="root[serviceName]"]').fill('test-service');
   await editor
+    .locator('[name="root[userChannelId]"]')
+    .fill('recipient@example.test');
+  await editor
     .locator('[name="root[message][from]"]')
     .fill('sender@example.test');
   await editor.locator('[name="root[message][subject]"]').fill('Test subject');
+  await editor
+    .locator('[name="root[message][textBody]"]')
+    .fill('Plain text message');
+  await editor.locator('.jodit-wysiwyg').fill('HTML message');
   await expect(editor).not.toContainText(
     'Value must validate against exactly one',
   );
@@ -72,9 +79,61 @@ test('creates an email notification without overlapping message schema errors', 
   await page.getByRole('button', { name: 'Save', exact: true }).click();
   const payload = (await request).postDataJSON();
   expect(payload.channel).toBe('email');
+  expect(payload.userChannelId).toBe('recipient@example.test');
+  expect(payload.skipSubscriptionConfirmationCheck).toBe(false);
   expect(payload.message).toMatchObject({
     from: 'sender@example.test',
     subject: 'Test subject',
+    textBody: 'Plain text message',
+    htmlBody: expect.stringContaining('HTML message'),
+  });
+});
+
+test('preserves the email message after a failed save', async ({ page }) => {
+  let attempts = 0;
+  await page.route('**/api/notifications', async (route) => {
+    if (route.request().method() === 'POST') {
+      attempts++;
+      if (attempts === 1) {
+        await route.fulfill({
+          status: 400,
+          json: { statusCode: 400, message: 'Invalid notification' },
+        });
+      } else {
+        await route.fulfill({ json: {} });
+      }
+    } else {
+      await route.fallback();
+    }
+  });
+  await page.goto('/notifications');
+  await page.locator('.v-expansion-panel-title').click();
+  const editor = page.locator('#nb-item-editor');
+  await editor.locator('[name="root[serviceName]"]').fill('test-service');
+  await editor
+    .locator('[name="root[message][from]"]')
+    .fill('sender@example.test');
+  await editor.locator('[name="root[message][subject]"]').fill('Test subject');
+  await editor.locator('.jodit-wysiwyg').fill('Retry message');
+  await page.getByRole('button', { name: 'Save', exact: true }).click();
+  await expect(page.getByText(/Invalid notification/)).toBeVisible();
+  await expect(editor.locator('[name="root[message][from]"]')).toHaveValue(
+    'sender@example.test',
+  );
+  await expect(editor.locator('[name="root[message][subject]"]')).toHaveValue(
+    'Test subject',
+  );
+  await expect(editor.locator('.jodit-wysiwyg')).toContainText('Retry message');
+  const retry = page.waitForRequest(
+    (request) =>
+      new URL(request.url()).pathname === '/api/notifications' &&
+      request.method() === 'POST',
+  );
+  await page.getByRole('button', { name: 'Save', exact: true }).click();
+  expect((await retry).postDataJSON().message).toMatchObject({
+    from: 'sender@example.test',
+    subject: 'Test subject',
+    htmlBody: expect.stringContaining('Retry message'),
   });
 });
 
