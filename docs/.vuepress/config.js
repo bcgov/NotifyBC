@@ -6,12 +6,14 @@ import { getDirname, path } from '@vuepress/utils';
 import markdownItInclude from 'markdown-it-include';
 import { defineUserConfig } from 'vuepress';
 import packageJson, { description } from '../../package';
+import { versionsManifestPlugin } from './versions-manifest.js';
 const __dirname = getDirname(import.meta.url);
 
 const base = `/NotifyBC${process.env.notifyBCDocVersion_PATH || '/'}`;
 export default defineUserConfig({
   bundler: viteBundler({
     viteOptions: {
+      plugins: [versionsManifestPlugin(packageJson.repository.url)],
       // Mermaid's CommonJS dependencies need pre-bundling in the dev server.
       optimizeDeps: { include: ['mermaid'] },
       // The classic theme helper imports VuePress client modules during SSR.

@@ -43,6 +43,10 @@ cd docs && npm install && npm run dev
 Open the local URL printed by the dev server. Run `npm run build` in the
 `docs` directory to build the static site. Set `ALGOLIA_APP_ID` and
 `ALGOLIA_API_KEY` to enable DocSearch locally.
+The version selector loads a shared `versions.json` manifest generated from
+the deployed `gh-pages` version directories by the publishing workflow.
+The local dev server reads the current deployed directories from GitHub using
+Git; selecting a released version opens the published documentation.
 
 ## Publish Version Checklist
 

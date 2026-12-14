@@ -13,6 +13,9 @@ env:
   ALGOLIA_APP_ID: ${{ secrets.ALGOLIA_APP_ID }}
 jobs:
   build-and-deploy:
+    concurrency:
+      group: gh-pages-publish
+      cancel-in-progress: false
     permissions:
       contents: write
     runs-on: ubuntu-latest
@@ -38,7 +41,25 @@ jobs:
         run: |
           cd docs
           npm install
+          npm test
           npm run build
+      - name: Generate documentation version manifest
+        shell: bash
+        run: |
+          git fetch --depth=1 origin gh-pages
+          versions=""
+          if [ -n "$(git ls-tree -d --name-only FETCH_HEAD -- version)" ]; then
+            versions="$(git ls-tree -d --name-only FETCH_HEAD:version)"
+          fi
+          mkdir -p docs/.vuepress/.cache/versions-manifest
+          VERSION_DIRS="$versions" node -e '
+            const versions = process.env.VERSION_DIRS.split(/\r?\n/).filter(Boolean);
+            const release = process.env.notifyBCDocVersion_PATH.match(/^\/version\/(\d+\.\d+)\/$/);
+            if (release && !versions.includes(release[1])) versions.push(release[1]);
+            if (!versions.every(version => /^\d+\.\d+$/.test(version))) throw new Error("Invalid deployed version directory");
+            process.stdout.write(JSON.stringify(versions));
+          ' > docs/.vuepress/.cache/versions-manifest/versions.json
+          cp docs/.vuepress/.cache/versions-manifest/versions.json docs/.vuepress/dist/versions.json
       - name: Deploy docs 🚀
         uses: JamesIves/github-pages-deploy-action@3.7.1
         with:
@@ -48,3 +69,11 @@ jobs:
           TARGET_FOLDER: ${{ env.notifyBCDocVersion_PATH }}
           CLEAN: true # Automatically remove deleted files from the deploy branch
           CLEAN_EXCLUDE: '["version","helm"]'
+      - name: Publish shared documentation version manifest
+        if: ${{ env.notifyBCDocVersion_PATH != '/' }}
+        uses: JamesIves/github-pages-deploy-action@3.7.1
+        with:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          BRANCH: gh-pages
+          FOLDER: docs/.vuepress/.cache/versions-manifest
+          CLEAN: false
