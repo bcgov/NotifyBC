@@ -7,28 +7,63 @@ next: /docs/conduct/
 
 Major version can only be upgraded incrementally from immediate previous major version, i.e. from _N_ to _N+1_.
 
-## Helm chart 6.5.0
+## v6 to v7
 
-The MongoDB dependency is upgraded from chart 18.1.20 to 19.3.3 and the Redis dependency from 24.1.0 to 28.3.20. Both dependencies now use Bitnami's OCI registry. The packaged dependency archives are included; use Helm 3.8 or newer if rebuilding them with `helm dependency build helm`.
+v7 introduces the following runtime and deployment changes.
 
-The source-built GHCR images are upgraded from MongoDB 8.2.3 to 8.3.11 and Redis/Sentinel 8.4.0 to 8.10.3. MongoDB 8.3.11 is the latest 8.3 version available in Bitnami's public Debian container sources and matches chart 19.3.3. It is intentionally selected instead of 9.0 so an existing 8.2 deployment with feature compatibility version (FCV) 8.2 needs only one FCV update. Redis/Sentinel use the latest public Debian sources rather than the newer Secure Images used by the chart defaults (8.10.5). The publishing workflow pins the corresponding source commits and publishes these images before deployment. Ensure the new images have been published before installing the chart outside that workflow.
+1. Node.js 18 and 19 are no longer supported. Source installations require Node.js `^20.19.0 || ^22.12.0 || >=24.0.0`. Upgrade Node.js before installing dependencies. The server is upgraded to NestJS 12 and Mongoose 9, with TypeScript 6 for builds. Rebuild any custom server extensions against these dependencies. Existing CommonJS and JSON configuration files remain supported.
+2. Bitnami MongoDB Helm chart is updated from 18.1.20 to 19.3.3, with MongoDB from 8.2.3 to 8.3.11. Before upgrading, back up MongoDB and retain the existing root password, application passwords and replica-set key in your Helm values.
 
-Before upgrading an existing deployment:
+   Follow [Upgrade 8.2 Replica Set to 8.3](https://www.mongodb.com/docs/manual/release-notes/8.3-upgrade-replica-set/). Verify all members run 8.2, the replica set is healthy, and the following command reports feature compatibility version (FCV) `8.2`:
 
-1. Back up MongoDB and retain the existing MongoDB root password, application passwords, replica-set key, and Redis password in your Helm values.
-2. Follow [Upgrade 8.2 Replica Set to 8.3](https://www.mongodb.com/docs/manual/release-notes/8.3-upgrade-replica-set/). Verify all members run 8.2, the replica set is healthy, and `db.adminCommand({ getParameter: 1, featureCompatibilityVersion: 1 })` reports FCV `8.2` before upgrading. Upgrade secondaries first, then step down and upgrade the primary; a plain `helm upgrade` does not guarantee this primary-aware order. Once all members run 8.3.11 and have passed verification and a burn-in period, run the single FCV update on the primary:
+   ```js
+   db.adminCommand({ getParameter: 1, featureCompatibilityVersion: 1 });
+   ```
+
+   Upgrade secondaries first, then step down and upgrade the primary; a plain `helm upgrade` does not guarantee this primary-aware order. Once all members run 8.3.11 and have passed verification and a burn-in period, run the single FCV update on the primary:
 
    ```js
    db.adminCommand({ setFeatureCompatibilityVersion: '8.3', confirm: true });
    ```
 
-   No intermediate MongoDB image or second FCV update is needed when starting at 8.2 with FCV 8.2. If the deployment has an older binary version or FCV, complete the prerequisite upgrades first. Test the migration in staging before production; a Helm rollback alone does not undo database format changes.
+   No intermediate MongoDB image or second FCV update is needed when starting at 8.2 with FCV 8.2. If upgrading from an earlier v6 deployment with an older MongoDB binary version or FCV, complete the prerequisite upgrades first. Test the migration in staging before production; a Helm rollback alone does not undo database format changes.
 
-3. Drain pending notification jobs or plan a maintenance window for Redis. NotifyBC disables Redis persistence by default. When persistence is enabled, back it up and follow the [Bitnami Redis upgrade guidance](https://github.com/bitnami/charts/tree/main/bitnami/redis#upgrading), upgrading replicas before the master where required by RDB compatibility. Custom Sentinel ACL users must also account for chart 26's consolidated ACL Secret and cleartext password format.
+3. Bitnami Redis Helm chart is updated from 24.1.0 to 28.3.20, with Redis/Sentinel from 8.4.0 to 8.10.3. Retain the existing Redis password in your Helm values. Drain pending notification jobs or plan a maintenance window; NotifyBC disables Redis persistence by default. When persistence is enabled, back it up and follow the [Bitnami Redis upgrade guidance](https://github.com/bitnami/charts/tree/main/bitnami/redis#upgrading), upgrading replicas before the master where required by RDB compatibility. Custom Sentinel ACL users must also account for chart 26's consolidated ACL Secret and cleartext password format. BullMQ remains on 5.x; no BullMQ major upgrade is required.
+4. Both dependency charts now use Bitnami's OCI registry. The packaged dependency archives are included; use Helm 3.8 or newer if rebuilding them with `helm dependency build helm`. The database images remain source-built GHCR images, not the `latest` Secure Images used by the chart defaults. The publishing workflow pins the corresponding Bitnami source commits and publishes missing image tags before deployment. Ensure these images have been published before installing the chart outside that workflow.
+5. For OpenShift, continue passing `-f helm/platform-specific/openshift.yaml`. It forces restricted-v2 security-context adaptation so OpenShift can assign namespace-specific user and group IDs, while MongoDB now retains the chart's non-root, dropped-capability, seccomp and no-privilege-escalation defaults. FIPS mode is explicitly disabled because the source-built Debian images do not include Bitnami Secure Images FIPS modules.
+6. The NotifyBC container now uses a multi-stage build and a slim runtime image containing compiled output and production dependencies. If you extend the image, do not depend on application source files, client build dependencies or build tools being present in the runtime image. The entry point is `node dist/main.js`.
 
-The existing Mongoose 9.13.4 / MongoDB Node.js driver 7.9 supports MongoDB 8.3. BullMQ remains on 5.x: [BullMQ supports Redis 6.2 and newer](https://docs.bullmq.io/guide/redis-tm-compatibility/), so a BullMQ major upgrade is not required.
+If you build the documentation locally, Node.js 22.22.0 or later is required. See [Developer Notes](../developer-notes/#install-docs-website).
 
-For OpenShift, continue passing `-f helm/platform-specific/openshift.yaml`. It forces restricted-v2 security-context adaptation so OpenShift can assign namespace-specific user and group IDs, while MongoDB now retains the chart's non-root, dropped-capability, seccomp and no-privilege-escalation defaults. FIPS mode is explicitly disabled because the source-built Debian images do not include Bitnami Secure Images FIPS modules.
+After the above changes are addressed, to upgrade _NotifyBC_ to v7,
+
+- if _NotifyBC_ is deployed from source code, run
+
+  ```sh
+  git pull
+  git checkout tags/v7.x.x
+  npm i && npm run build
+  ```
+
+  Replace
+  - _v7.x.x_ with a v7 release, preferably latest, found in GitHub such as _v7.0.0_.
+
+- if _NotifyBC_ is deployed to Kubernetes using Helm,
+  1. back up MongoDB and complete the database upgrade prerequisites above
+  2. run
+
+     ```sh
+     git pull
+     git checkout tags/v7.x.x
+     helm upgrade <release-name> -f helm/platform-specific/<platform>.yaml -f helm/values.local.yaml helm
+     ```
+
+     Replace
+     - _v7.x.x_ with a v7 release, preferably latest, found in GitHub such as _v7.0.0_.
+     - \<release-name\> with installed helm release name
+     - \<platform\> with _openshift_ or _aks_ depending on your platform
+
+     Coordinate the MongoDB rollout with the primary-aware upgrade procedure above, and set FCV only after all members have been upgraded and verified.
 
 ## v5 to v6
 
