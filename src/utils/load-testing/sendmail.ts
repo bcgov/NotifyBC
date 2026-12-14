@@ -17,14 +17,23 @@ import nodemailer from 'nodemailer';
 
 (function () {
   let successCnt = 0;
+  const maxMessages = Number(process.argv[7] || 99999);
+  const maxConnections = Number(process.argv[5] || 5);
+  if (
+    !Number.isInteger(maxMessages) ||
+    maxMessages < 1 ||
+    !Number.isInteger(maxConnections) ||
+    maxConnections < 1
+  ) {
+    throw new Error('maxMessages and maxConnections must be positive integers');
+  }
   const transporter = nodemailer.createTransport({
     host: process.argv[2] || 'localhost',
     secure: false,
     port: 25,
     pool: true,
-    direct: false,
-    maxMessages: process.argv[7] || 99999,
-    maxConnections: process.argv[5] || 5,
+    maxMessages,
+    maxConnections,
   });
 
   const bodyUnit =

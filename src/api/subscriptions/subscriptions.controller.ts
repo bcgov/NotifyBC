@@ -44,7 +44,7 @@ import {
 import crypto from 'crypto';
 import { Request, Response } from 'express';
 import lodash from 'lodash';
-import type { AnyObject, FilterQuery } from 'mongoose';
+import type { AnyObject, QueryFilter as FilterQuery } from 'mongoose';
 import RandExp from 'randexp';
 import { Role } from 'src/auth/constants';
 import { UserProfile } from 'src/auth/dto/user-profile.dto';

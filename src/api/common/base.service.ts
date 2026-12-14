@@ -14,7 +14,7 @@
 
 import { Request } from 'express';
 import type {
-  FilterQuery,
+  QueryFilter as FilterQuery,
   HydratedDocument,
   Model,
   QueryOptions,
