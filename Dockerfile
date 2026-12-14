@@ -39,6 +39,8 @@ COPY --from=compiled /home/node/app/server/database /runtime/server/database
 FROM node:${nodeVersion}-slim AS runtime
 ENV HOST=0.0.0.0 PORT=3000 SMTP_PORT=2525 NODE_ENV=production NOTIFYBC_WORKER_PROCESS_COUNT=1
 
+# OpenShift assigns an arbitrary UID; Node 26 images restrict this directory to its owner.
+RUN chmod 755 /home/node
 COPY --from=runtime-files --chown=node:node /runtime/ /home/node/app/
 WORKDIR /home/node/app
 

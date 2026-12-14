@@ -9,6 +9,7 @@ The application has three components, each with its own package manifest:
 # Coding guidelines
 
 - When fixing an issue, add a regression test to prevent it from recurring whenever feasible.
-- All changes should
+- All app code changes should
   - pass eslint and prettier checks.
-  - pass existing regression tests.
+  - pass existing regression test s.
+- Helm chart and Dockerfile must ensure NotifyBC runs under OpenShift restricted-v2 SCC.
