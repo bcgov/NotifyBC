@@ -87,10 +87,10 @@ Installation approach differs by your purpose
   - wait till console displays `Server is running at http://0.0.0.0:3000/api`
   - browse to http://localhost:3000
 
-The above commands installs the _main_ version, i.e. main branch tip of _NotifyBC_ GitHub repository. To install a specific version, say _v6.4.1_, run
+The above commands installs the _main_ version, i.e. main branch tip of _NotifyBC_ GitHub repository. To install a specific version, say _v7.0.0_, run
 
 ```sh
- git checkout tags/v6.4.1 -b v6.4.1
+ git checkout tags/v7.0.0 -b v7.0.0
 ```
 
 after `cd NotifyBC`. A list of versions can be found [here](https://github.com/bcgov/NotifyBC/tags).
@@ -377,7 +377,7 @@ If your application has a Helm chart, you can set _NotifyBC_ chart as its depend
 # your app's Chart.yaml
 dependencies:
   - name: notify-bc
-    version: '6.4.1'
+    version: '7.0.0'
     repository: 'https://bcgov.github.io/NotifyBC/helm'
 ```
 

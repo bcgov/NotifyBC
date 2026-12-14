@@ -7,6 +7,23 @@ next: /docs/config-overview/
 
 _NotifyBC_ uses [semantic versioning](https://semver.org/).
 
+## v7
+
+### v7.0.0
+
+See [Upgrade Guide](../upgrade/#v6-to-v7) for runtime requirements and database migration steps.
+
+- Upgraded the server to NestJS 12 and Mongoose 9, with TypeScript 6 for builds and updated mail dependencies. Node.js 18 and 19 are no longer supported.
+- Bitnami MongoDB Helm chart is updated from 18.1.20 to 19.3.3, with MongoDB from 8.2.3 to 8.3.11. Upgrading from MongoDB 8.2 with FCV 8.2 requires only one FCV update.
+- Bitnami Redis Helm chart is updated from 24.1.0 to 28.3.20, with Redis/Sentinel from 8.4.0 to 8.10.3. BullMQ remains on 5.x.
+- Switched dependency charts to Bitnami's OCI registry and automated building and publishing missing database image tags from pinned Bitnami source revisions before deployment.
+- Introduced multi-stage container builds and a slim production runtime image. CI builds, lints and tests the compiled container, with an additional runtime entry-point check using an OpenShift UID.
+- Preserved OpenShift restricted-v2 compatibility, including arbitrary-UID access with Node.js 26 images, and enabled MongoDB's chart security defaults with OpenShift user/group adaptation.
+- Upgraded the web console to Vuetify 4 and updated Vue 3.5 while preserving existing layouts and theme preferences.
+- Fixed embedded API Explorer sizing and authorization-dialog positioning, replaced the iframe-resizer dependency with native browser observers, and synchronized Swagger's dark/light theme with the console.
+- Upgraded VuePress and Mermaid, migrated the documentation to the classic theme, and fixed version selection to use a shared manifest of deployed documentation versions instead of the GitHub API.
+- Improved Windows end-to-end testing, queue completion/error cleanup and shutdown ordering for locally managed MongoDB and Redis. The VS Code Server debugger now starts and stops a Redis container automatically.
+
 ## v6
 
 ### v6.4.0
