@@ -210,7 +210,7 @@ export default {
           message: {
             description: 'sub-fields depend on channel',
             propertyOrder: 900,
-            oneOf: [
+            anyOf: [
               {
                 title: 'email',
                 type: 'object',
