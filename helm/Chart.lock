@@ -1,9 +1,9 @@
 dependencies:
 - name: mongodb
-  repository: https://charts.bitnami.com/bitnami
-  version: 18.1.20
+  repository: oci://registry-1.docker.io/bitnamicharts
+  version: 19.3.3
 - name: redis
-  repository: https://charts.bitnami.com/bitnami
-  version: 24.1.0
-digest: sha256:96dfa7981401f1f4ac42d7ece2f729cf7d39d7bde1ff4ff3b5b33c38b7daaac0
-generated: "2026-01-10T11:01:15.3455036-08:00"
+  repository: oci://registry-1.docker.io/bitnamicharts
+  version: 28.3.20
+digest: sha256:55c7810b1c1d044d094b48c70c768418b2921eb2b280c4a924a88d6e843fb6ef
+generated: "2026-12-14T11:19:36.8581349-07:00"

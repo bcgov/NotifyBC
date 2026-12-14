@@ -83,13 +83,13 @@ jobs:
         include:
           - name: mongodb
             tagPath: mongodb.image.tag
-            sourceRef: b86859ce9ffb13a0671d9687fe3ce45f0d55e9fe
+            sourceRef: a01a2ba3f78a7f7b44f6b66d3f8511d93410ea91
           - name: redis
             tagPath: redis.image.tag
-            sourceRef: 681779b47cac15a23d19bf922ef2490c3b547e0a
+            sourceRef: a755f2c1ad457e5d308c29e4ae579aaa746e5cdc
           - name: redis-sentinel
             tagPath: redis.sentinel.image.tag
-            sourceRef: 681779b47cac15a23d19bf922ef2490c3b547e0a
+            sourceRef: ef2c3feb627d15303772827214fdd94ab51ee1d1
     concurrency:
       group: bitnami-image-${{ matrix.name }}
       cancel-in-progress: false
