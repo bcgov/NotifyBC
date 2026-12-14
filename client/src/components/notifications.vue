@@ -161,7 +161,7 @@ export default {
           },
           skipSubscriptionConfirmationCheck: {
             type: 'boolean',
-            default: 'false',
+            default: false,
             propertyOrder: 500,
           },
           asyncBroadcastPushNotification: {

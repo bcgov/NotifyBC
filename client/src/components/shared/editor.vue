@@ -37,12 +37,23 @@ import { JSONEditor } from '@json-editor/json-editor';
 import { Jodit } from 'jodit/es2015/jodit.min.js';
 import { defineComponent } from 'vue';
 
+type JsonEditorInstance = {
+  editors?: Record<
+    string,
+    {
+      jodit_instance?: { getEditorValue(): string };
+      setValue(value: string): void;
+    } | null
+  >;
+  getValue(): unknown;
+  destroy(): void;
+};
+
 (window as any).Jodit = Jodit;
 export default defineComponent({
   data: function () {
     return {
-      jsonEditor: null,
-      currentlyEditedItem: undefined,
+      jsonEditor: null as JsonEditorInstance | null,
       errorMessage: undefined,
       submitting: false,
     };
@@ -54,19 +65,25 @@ export default defineComponent({
       try {
         this.submitting = true;
         this.errorMessage = undefined;
-        // @ts-ignore
-        let item = this.jsonEditor.getValue();
+        if (!this.jsonEditor?.editors) {
+          throw new Error('Editor is not ready');
+        }
+        // Jodit's backing textarea may lag behind its visible content.
+        Object.values(this.jsonEditor.editors).forEach((editor) => {
+          if (editor?.jodit_instance) {
+            editor.setValue(editor.jodit_instance.getEditorValue());
+          }
+        });
+        const item = this.jsonEditor.getValue();
         // @ts-ignore
         await this.$store.setItem({
           model: this.model,
           item: item,
         });
-        this.currentlyEditedItem = item;
         this.$emit('submit');
       } catch (ex) {
         // @ts-ignore
         this.errorMessage = ex;
-        this.createJsonEditor();
       } finally {
         this.submitting = false;
       }
