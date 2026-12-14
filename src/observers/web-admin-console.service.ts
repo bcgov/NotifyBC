@@ -42,10 +42,6 @@ export class WebAdminConsoleService implements OnModuleInit {
     AppService.app.use(/^\/(index\.html)?$/, indexRenderer);
     // Serve static files in the client folder
     AppService.app.use(express.static(viewDir));
-    AppService.app.use(
-      express.static(join(viewDir, '../node_modules/@iframe-resizer/child')),
-    );
-
     // fallback to index for all non restApiRoot requests
     AppService.app.use(
       new RegExp(`^(?!${this.appConfig.restApiRoot}\/)`),

@@ -66,7 +66,7 @@
     </v-app-bar>
     <main>
       <v-main>
-        <v-container fluid>
+        <v-container fluid :class="{ 'pa-0': $route.name === 'API Explorer' }">
           <router-view></router-view>
         </v-container>
       </v-main>

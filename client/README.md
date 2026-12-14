@@ -41,11 +41,11 @@ This section covers how to start the development server and build your project f
 
 Run client unit tests with `npm test` from the client directory.
 
-For the browser layout regression tests, first build the server from the
+For the browser regression tests, first build the server from the
 repository root with `npx nest build`. Then run `npx playwright install chromium`
 and `npm run test:visual` from the client directory. The tests build the client
-and check both the development server and production preview without a backend.
-They also run in CI.
+and check the development server, production preview, and embedded API explorer
+with a minimal test server. They also run in CI.
 
 ### Starting the Development Server
 

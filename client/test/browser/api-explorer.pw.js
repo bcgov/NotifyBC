@@ -1,0 +1,106 @@
+import { expect, test } from '@playwright/test';
+
+const server = 'http://127.0.0.1:18773';
+const consoleUrl = testInfo =>
+  testInfo.project.name === 'development' ? 'http://127.0.0.1:18771' : server;
+
+test.beforeEach(async ({ page }, testInfo) => {
+  if (testInfo.project.name === 'development') {
+    await page.route('**/api/**', async route => {
+      const url = new URL(route.request().url());
+      const response = await route.fetch({ url: `${server}${url.pathname}${url.search}` });
+      await route.fulfill({ response });
+    });
+    await page.route('**/api-explorer/', async route => {
+      const response = await route.fetch();
+      let html = await response.text();
+      for (const [name, value] of Object.entries({
+        apiUrlPrefix: '/api',
+        oidcAuthority: '',
+        oidcClientId: '',
+      })) {
+        const pattern = new RegExp(`var ${name} = '[^']*';`);
+        if (!pattern.test(html)) throw new Error(`Missing ${name} in console HTML`);
+        html = html.replace(pattern, `var ${name} = '${value}';`);
+      }
+      await route.fulfill({ response, body: html });
+    });
+  }
+  await page.route('**/api/administrators/whoami', route =>
+    route.fulfill({ json: { authnStrategy: 'ip', role: 'SuperAdmin' } }),
+  );
+  await page.route('https://fonts.googleapis.com/**', route => route.abort());
+  await page.route('https://fonts.gstatic.com/**', route => route.abort());
+});
+
+test('renders and resizes the embedded Swagger UI', async ({ page }, testInfo) => {
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await page.goto(`${consoleUrl(testInfo)}/api-explorer/`);
+
+  const iframe = page.locator('#nb-api-explorer');
+  const swagger = page.frameLocator('#nb-api-explorer');
+  await expect(swagger.locator('.swagger-ui .info .title')).toContainText('NotifyBC');
+  await expect(swagger.locator('.opblock').first()).toBeVisible();
+  await expect(page.locator('.v-container')).toHaveCSS('padding', '0px');
+  await expect(iframe).toHaveCSS('display', 'block');
+  await expect.poll(() => iframe.evaluate(el => ({
+    overflow: getComputedStyle(el.contentDocument.documentElement).overflowY,
+    scrollbarWidth: el.clientWidth - el.contentDocument.documentElement.clientWidth,
+  }))).toEqual({ overflow: 'hidden', scrollbarWidth: 0 });
+  await expect(swagger.locator('script[src="/index.umd.js"]')).toHaveCount(0);
+  await expect.poll(() => iframe.evaluate(el => el.getBoundingClientRect().height))
+    .toBeGreaterThan(300);
+  await expect.poll(() => iframe.evaluate(el =>
+    el.contentDocument.querySelector('.swagger-ui').getBoundingClientRect().bottom - el.clientHeight,
+  )).toBeLessThanOrEqual(1);
+
+  const collapsedHeight = await iframe.evaluate(el => el.clientHeight);
+  await swagger.locator('.opblock-summary').first().click();
+  await expect.poll(() => iframe.evaluate(el => el.clientHeight))
+    .toBeGreaterThan(collapsedHeight + 30);
+  const expandedHeight = await iframe.evaluate(el => el.clientHeight);
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
+  expect(await iframe.evaluate(el => el.contentDocument.documentElement.scrollTop)).toBe(0);
+  await swagger.locator('.opblock-summary').first().click();
+  await expect.poll(() => iframe.evaluate(el => el.clientHeight))
+    .toBeLessThan(expandedHeight - 30);
+
+  await swagger.locator('.btn.authorize').first().click();
+  const dialog = swagger.locator('.dialog-ux .modal-ux');
+  await expect(dialog).toBeVisible();
+  await expect(dialog).toHaveCSS('top', '10px');
+  await swagger.locator('.dialog-ux .close-modal').click();
+
+  await page.setViewportSize({ width: 650, height: 768 });
+  await expect.poll(() => iframe.evaluate(el =>
+    el.contentDocument.querySelector('.swagger-ui').getBoundingClientRect().bottom - el.clientHeight,
+  )).toBeLessThanOrEqual(1);
+  await page.setViewportSize({ width: 1024, height: 768 });
+  await page.getByRole('navigation').getByRole('link', { name: 'Home' }).click();
+  await page.getByRole('navigation').getByRole('link', { name: 'API Explorer' }).click();
+  await expect(page.frameLocator('#nb-api-explorer').locator('.opblock').first()).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test('offers a direct link if the iframe cannot be resized', async ({ page }, testInfo) => {
+  await page.goto(`${consoleUrl(testInfo)}/api-explorer/`);
+  await expect(page.frameLocator('#nb-api-explorer').locator('.opblock').first()).toBeVisible();
+  await page.locator('#nb-api-explorer').evaluate(el => {
+    el.src = 'data:text/html,<p>Unavailable</p>';
+  });
+  await expect(page.getByRole('alert')).toContainText('could not be displayed or resized');
+  await expect(page.getByRole('link', { name: 'Open the API explorer directly.' }))
+    .toHaveAttribute('href', '/api/explorer');
+});
+
+test('offers a direct link when Swagger is unavailable', async ({ page }, testInfo) => {
+  await page.route('**/api/explorer', route =>
+    route.fulfill({ status: 404, contentType: 'text/html', body: 'Swagger unavailable' }),
+  );
+  await page.goto(`${consoleUrl(testInfo)}/api-explorer/`);
+  await expect(page.getByRole('alert')).toContainText('could not be displayed or resized');
+  await expect(page.getByRole('link', { name: 'Open the API explorer directly.' }))
+    .toHaveAttribute('href', '/api/explorer');
+});

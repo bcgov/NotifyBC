@@ -11,7 +11,6 @@ import ejs from 'ejs';
 import { fileURLToPath, URL } from 'node:url';
 import VueRouter from 'unplugin-vue-router/vite';
 import { defineConfig } from 'vite';
-import { DynamicPublicDirectory } from 'vite-multiple-assets';
 import { AppConfigService } from '../dist/config/app-config.service';
 import { ConfigModule } from '../dist/config/config.module';
 
@@ -41,7 +40,6 @@ export default async ({ mode }) => {
           ],
         },
       }),
-      DynamicPublicDirectory(['node_modules/@iframe-resizer/child']),
       inject({
         jQuery: 'jquery',
         $: 'jquery',
