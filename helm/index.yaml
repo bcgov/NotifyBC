@@ -3,7 +3,7 @@ entries:
   notify-bc:
   - apiVersion: v2
     appVersion: "6.4"
-    created: "2026-12-14T01:09:59.507259388Z"
+    created: "2026-12-14T01:24:47.000469604Z"
     dependencies:
     - name: mongodb
       repository: https://charts.bitnami.com/bitnami
@@ -12,7 +12,7 @@ entries:
       repository: https://charts.bitnami.com/bitnami
       version: 24.1.0
     description: NotifyBC Helm chart for Kubernetes
-    digest: 1a3327d53d37342fb642bb404959455ee6d08bdf6b0fc9e139661427b0999dec
+    digest: 698c55e7ab434848079dabd57b4f94205ae258fcb31ac9d2e91e0577d7d92ebc
     icon: https://raw.githubusercontent.com/bcgov/NotifyBC/main/favicon.ico
     name: notify-bc
     type: application
@@ -91,4 +91,4 @@ entries:
     urls:
     - https://bcgov.github.io/NotifyBC/helm/notify-bc-6.3.0.tgz
     version: 6.3.0
-generated: "2026-12-14T01:09:59.49219568Z"
+generated: "2026-12-14T01:24:46.985119665Z"
