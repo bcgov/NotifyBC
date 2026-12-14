@@ -47,6 +47,10 @@ and `npm run test:visual` from the client directory. The tests build the client
 and check the development server, production preview, and embedded API explorer
 with a minimal test server. They also run in CI.
 
+The embedded API explorer follows the console's light/dark theme when opened and
+when the console theme changes. Swagger's own theme switch remains available as a
+temporary override; the standalone explorer keeps its existing behavior.
+
 ### Starting the Development Server
 
 To start the development server with hot-reload, run the following command. The server will be accessible at [http://localhost:3000](http://localhost:3000):
