@@ -84,6 +84,76 @@ test('renders and resizes the embedded Swagger UI', async ({ page }, testInfo) =
   expect(errors).toEqual([]);
 });
 
+for (const initialTheme of ['light', 'dark']) {
+  test(`synchronizes Swagger with the console's ${initialTheme} theme`, async ({ page }, testInfo) => {
+    await page.emulateMedia({ colorScheme: initialTheme === 'light' ? 'dark' : 'light' });
+    await page.addInitScript(theme => {
+      if (window === window.top && !localStorage.getItem('notifyBcWebConsoleTheme')) {
+        localStorage.setItem('notifyBcWebConsoleTheme', theme);
+      }
+    }, initialTheme);
+    await page.goto(`${consoleUrl(testInfo)}/api-explorer/`);
+
+    const swagger = page.frameLocator('#nb-api-explorer');
+    const themeButton = swagger.locator('.dark-mode-toggle button');
+    const expectTheme = async dark => {
+      await expect(themeButton).toHaveAttribute('aria-pressed', String(dark));
+      if (dark) {
+        await expect(swagger.locator('html')).toHaveClass(/dark-mode/);
+        await expect(swagger.locator('.swagger-ui.swagger-container')).toHaveCSS('background-color', 'rgb(28, 32, 34)');
+      } else {
+        await expect(swagger.locator('html')).not.toHaveClass(/dark-mode/);
+        await expect(swagger.locator('.swagger-ui.swagger-container')).not.toHaveCSS('background-color', 'rgb(28, 32, 34)');
+      }
+    };
+
+    await expectTheme(initialTheme === 'dark');
+    await page.locator('.v-app-bar .v-switch').click();
+    const changedDark = initialTheme === 'light';
+    await expectTheme(changedDark);
+    await Promise.all([
+      page.waitForEvent('framenavigated', frame => frame.url().endsWith('/api/explorer')),
+      page.locator('#nb-api-explorer').evaluate(el => el.contentWindow.location.reload()),
+    ]);
+    await expectTheme(changedDark);
+    await page.reload();
+    await expectTheme(changedDark);
+    await page.getByRole('navigation').getByRole('link', { name: 'Home' }).click();
+    await page.getByRole('navigation').getByRole('link', { name: 'API Explorer' }).click();
+    await expectTheme(changedDark);
+
+    await themeButton.click();
+    await expectTheme(!changedDark);
+    await page.locator('.v-app-bar .v-switch').click();
+    await expectTheme(!changedDark);
+    await page.locator('.v-app-bar .v-switch').click();
+    await expectTheme(changedDark);
+  });
+}
+
+test('uses the latest console theme when Swagger loads slowly', async ({ page }, testInfo) => {
+  await page.emulateMedia({ colorScheme: 'light' });
+  let release;
+  const pending = new Promise(resolve => { release = resolve; });
+  let requested;
+  const requestStarted = new Promise(resolve => { requested = resolve; });
+  await page.route('**/api/explorer', async route => {
+    requested();
+    await pending;
+    await route.fallback();
+  });
+  try {
+    await page.goto(`${consoleUrl(testInfo)}/api-explorer/`, { waitUntil: 'domcontentloaded' });
+    await requestStarted;
+    await page.locator('.v-app-bar .v-switch').click();
+  } finally {
+    release();
+  }
+  const swagger = page.frameLocator('#nb-api-explorer');
+  await expect(swagger.locator('.dark-mode-toggle button')).toHaveAttribute('aria-pressed', 'true');
+  await expect(swagger.locator('html')).toHaveClass(/dark-mode/);
+});
+
 test('offers a direct link if the iframe cannot be resized', async ({ page }, testInfo) => {
   await page.goto(`${consoleUrl(testInfo)}/api-explorer/`);
   await expect(page.frameLocator('#nb-api-explorer').locator('.opblock').first()).toBeVisible();

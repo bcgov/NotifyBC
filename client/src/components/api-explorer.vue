@@ -23,6 +23,7 @@
     </p>
     <iframe
       id="nb-api-explorer"
+      ref="explorer"
       :src="ApiExplorerUrlPrefix"
       @load="resizeExplorer"
     ></iframe>
@@ -36,13 +37,26 @@ export default {
     return {
       ApiExplorerUrlPrefix: `${window.apiUrlPrefix || '/api'}/explorer`,
       resizeObserver: null,
+      themeObserver: null,
       resizeError: false,
     };
+  },
+  computed: {
+    isDark() {
+      return this.$vuetify.theme.current.dark;
+    },
+  },
+  watch: {
+    isDark() {
+      this.syncSwaggerTheme();
+    },
   },
   methods: {
     resizeExplorer(event) {
       this.resizeObserver?.disconnect();
       this.resizeObserver = null;
+      this.themeObserver?.disconnect();
+      this.themeObserver = null;
       const frame = event.target;
       const doc = frame.contentDocument;
       if (!doc?.body || !doc.getElementById('swagger-ui') || !window.ResizeObserver) {
@@ -60,10 +74,32 @@ export default {
         frame.style.height = `${Math.ceil(body.getBoundingClientRect().height)}px`;
       }));
       this.resizeObserver.observe(body);
+      if (!this.syncSwaggerTheme()) {
+        this.themeObserver = markRaw(new MutationObserver(() => {
+          this.syncSwaggerTheme();
+        }));
+        this.themeObserver.observe(doc.getElementById('swagger-ui'), {
+          childList: true,
+          subtree: true,
+        });
+      }
+    },
+    syncSwaggerTheme() {
+      const doc = this.$refs.explorer?.contentDocument;
+      const button = doc?.querySelector('.dark-mode-toggle button[aria-pressed]');
+      if (!button) return false;
+      this.themeObserver?.disconnect();
+      this.themeObserver = null;
+      if ((button.getAttribute('aria-pressed') === 'true') !== this.isDark) {
+        // Use Swagger's toggle so its internal state stays in sync with its CSS.
+        button.click();
+      }
+      return true;
     },
   },
   beforeUnmount() {
     this.resizeObserver?.disconnect();
+    this.themeObserver?.disconnect();
   },
 };
 </script>
