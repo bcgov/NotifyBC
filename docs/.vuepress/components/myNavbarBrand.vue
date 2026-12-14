@@ -51,7 +51,7 @@ const NavbarBrandLogo: FunctionalComponent = () => {
 </template>
 
 <style lang="scss">
-@use '@vuepress/theme-default/lib/client/styles/variables' as *;
+@use '@vuepress/theme-classic/styles/variables' as *;
 
 .vp-site-logo {
   vertical-align: top;

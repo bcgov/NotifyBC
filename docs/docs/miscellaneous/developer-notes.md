@@ -34,19 +34,15 @@ Whenever possible, a test spec should be written to
 
 ## Install Docs Website
 
-If you want to contribute to _NotifyBC_ docs beyond simple fix ups, run
+The docs require Node.js 22.22.0 or later. To work on the docs locally, run
 
 ```sh
 cd docs && npm install && npm run dev
 ```
 
-If everything goes well, the last line of the output will be
-
-```
-> VuePress dev server listening at http://localhost:8080/NotifyBC/
-```
-
-You can now browse to the local docs site [http://localhost:8080/NotifyBC](http://localhost:8080/NotifyBC/)
+Open the local URL printed by the dev server. Run `npm run build` in the
+`docs` directory to build the static site. Set `ALGOLIA_APP_ID` and
+`ALGOLIA_API_KEY` to enable DocSearch locally.
 
 ## Publish Version Checklist
 
