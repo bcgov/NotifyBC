@@ -97,6 +97,7 @@ for (const initialTheme of ['light', 'dark']) {
     const swagger = page.frameLocator('#nb-api-explorer');
     const themeButton = swagger.locator('.dark-mode-toggle button');
     const expectTheme = async dark => {
+      await expect(themeButton).toBeHidden();
       await expect(themeButton).toHaveAttribute('aria-pressed', String(dark));
       if (dark) {
         await expect(swagger.locator('html')).toHaveClass(/dark-mode/);
@@ -122,12 +123,8 @@ for (const initialTheme of ['light', 'dark']) {
     await page.getByRole('navigation').getByRole('link', { name: 'API Explorer' }).click();
     await expectTheme(changedDark);
 
-    await themeButton.click();
-    await expectTheme(!changedDark);
     await page.locator('.v-app-bar .v-switch').click();
     await expectTheme(!changedDark);
-    await page.locator('.v-app-bar .v-switch').click();
-    await expectTheme(changedDark);
   });
 }
 
@@ -150,7 +147,9 @@ test('uses the latest console theme when Swagger loads slowly', async ({ page },
     release();
   }
   const swagger = page.frameLocator('#nb-api-explorer');
-  await expect(swagger.locator('.dark-mode-toggle button')).toHaveAttribute('aria-pressed', 'true');
+  const themeButton = swagger.locator('.dark-mode-toggle button');
+  await expect(themeButton).toBeHidden();
+  await expect(themeButton).toHaveAttribute('aria-pressed', 'true');
   await expect(swagger.locator('html')).toHaveClass(/dark-mode/);
 });
 
