@@ -67,6 +67,7 @@ export default {
       const style = doc.createElement('style');
       style.textContent =
         'html {overflow-y: hidden;} ' +
+        '.dark-mode-toggle {display: none !important;} ' +
         '.swagger-ui .dialog-ux .modal-ux {top: 10px; transform: translate(-50%);}';
       doc.head.appendChild(style);
       const body = doc.body;
