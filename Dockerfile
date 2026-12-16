@@ -4,10 +4,10 @@ ARG nodeVersion=lts
 FROM node:${nodeVersion}-slim AS build
 
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends build-essential curl libssl-dev \
-    && rm -rf /var/lib/apt/lists/* \
-    && mkdir -p /home/node/app \
-    && chown node:node /home/node/app
+  && apt-get install -y --no-install-recommends build-essential curl libssl-dev \
+  && rm -rf /var/lib/apt/lists/* \
+  && mkdir -p /home/node/app \
+  && chown node:node /home/node/app
 
 WORKDIR /home/node/app
 COPY --chown=node:node . .

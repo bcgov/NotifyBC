@@ -56,7 +56,9 @@ Git; selecting a released version opens the published documentation.
 4. update _version_ in _helm/Chart.yaml_ to match _version_ in _package.json_
 5. update _appVersion_ in _helm/Chart.yaml_ (major/minor only)
 6. update [What's new](../getting-started/what's-new.md) (major/minor only)
-7. create a new Github release
+7. remove development branch from GHA workflow triggers
+8. upgrade Helm chart mongodb version to FCV only and only do so when upgrading _NotifyBC_ major version
+9. create a new Github release
 
 ## Build Bitnami Container Images
 
