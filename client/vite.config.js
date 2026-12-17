@@ -7,12 +7,12 @@ import vuetify, { transformAssetUrls } from 'vite-plugin-vuetify';
 // Utilities
 import { NestFactory } from '@nestjs/core';
 import inject from '@rollup/plugin-inject';
-import ejs from 'ejs';
 import { fileURLToPath, URL } from 'node:url';
 import VueRouter from 'unplugin-vue-router/vite';
 import { defineConfig } from 'vite';
 import { AppConfigService } from '../dist/config/app-config.service';
 import { ConfigModule } from '../dist/config/config.module';
+import { renderWebConsole } from '../dist/observers/render-web-console';
 
 export default async ({ mode }) => {
   const app = await NestFactory.create(ConfigModule);
@@ -84,13 +84,7 @@ export default async ({ mode }) => {
       return {
         name: 'html-transform',
         transformIndexHtml(html) {
-          return ejs.render(html, {
-            apiUrlPrefix: appConfig.restApiRoot,
-            oidcAuthority: appConfig.oidc?.discoveryUrl?.split(
-              /\/\.well-known\/openid-configuration$/,
-            )[0],
-            oidcClientId: appConfig.oidc && appConfig.oidc.clientId,
-          });
+          return renderWebConsole(html, appConfig);
         },
       };
     };
