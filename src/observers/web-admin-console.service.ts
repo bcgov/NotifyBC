@@ -13,11 +13,12 @@
 // limitations under the License.
 
 import { Injectable, OnModuleInit } from '@nestjs/common';
-import ejs from 'ejs';
-import express, { Response } from 'express';
+import express, { NextFunction, Request, Response } from 'express';
+import { readFile } from 'fs';
 import { join } from 'path';
 import { AppService } from '../app.service';
 import { AppConfigService } from '../config/app-config.service';
+import { renderWebConsole } from './render-web-console';
 @Injectable()
 export class WebAdminConsoleService implements OnModuleInit {
   readonly appConfig;
@@ -25,18 +26,20 @@ export class WebAdminConsoleService implements OnModuleInit {
     this.appConfig = appConfigService.get();
   }
   onModuleInit() {
-    AppService.app.engine('html', ejs.renderFile);
-    AppService.app.setViewEngine('html');
     const viewDir = join(__dirname, '../../client/dist');
-    AppService.app.set('views', viewDir);
 
-    const indexRenderer = (_request: Request, response: Response) => {
-      response.render('index.html', {
-        apiUrlPrefix: this.appConfig.restApiRoot,
-        oidcAuthority: this.appConfig.oidc?.discoveryUrl?.split(
-          /\/\.well-known\/openid-configuration$/,
-        )[0],
-        oidcClientId: this.appConfig.oidc?.clientId,
+    const indexRenderer = (
+      _request: Request,
+      response: Response,
+      next: NextFunction,
+    ) => {
+      readFile(join(viewDir, 'index.html'), 'utf8', (error, html) => {
+        if (error) return next(error);
+        try {
+          response.type('html').send(renderWebConsole(html, this.appConfig));
+        } catch (renderError) {
+          next(renderError);
+        }
       });
     };
     AppService.app.use(/^\/(index\.html)?$/, indexRenderer);
