@@ -62,6 +62,7 @@ Actions.
 7. remove development branch from GHA workflow triggers
 8. upgrade Helm chart mongodb version to FCV only and only do so when upgrading _NotifyBC_ major version
 9. create a new Github release
+10. delete non-latest minor versions of previous major version from _gh-pages_ git branch _version_ folder after pushing a new major version.
 
 ## Build Bitnami Container Images
 
