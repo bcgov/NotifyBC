@@ -47,6 +47,9 @@ The version selector loads a shared `versions.json` manifest generated from
 the deployed `gh-pages` version directories by the publishing workflow.
 The local dev server reads the current deployed directories from GitHub using
 Git; selecting a released version opens the published documentation.
+Changes to version directories on `gh-pages` automatically sync the manifest.
+To sync it on demand, run **Sync GH Pages documentation versions** from GitHub
+Actions.
 
 ## Publish Version Checklist
 
