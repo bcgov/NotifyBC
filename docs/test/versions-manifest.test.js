@@ -25,6 +25,10 @@ test('reads the current deployed directories instead of local refs', async () =>
     assert.deepEqual(await readDeployedVersions(repository), ['6.4']);
     await addVersion('6.5');
     assert.deepEqual(await readDeployedVersions(repository), ['6.4', '6.5']);
+    git('rm', '-r', 'version/6.4');
+    git('-c', 'user.name=Test', '-c', 'user.email=test@example.com',
+      'commit', '--quiet', '-m', 'Remove version');
+    assert.deepEqual(await readDeployedVersions(repository), ['6.5']);
   } finally {
     await rm(repository, { recursive: true, force: true });
   }

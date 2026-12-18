@@ -1,0 +1,43 @@
+name: Sync GH Pages documentation versions
+on:
+  push:
+    branches:
+      - gh-pages
+    paths:
+      - 'version/**'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  sync:
+    concurrency:
+      group: gh-pages-publish
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout gh-pages
+        uses: actions/checkout@v4
+        with:
+          ref: gh-pages
+          fetch-depth: 0
+      - name: Regenerate documentation version manifest
+        shell: bash
+        run: |
+          versions=""
+          if [ -n "$(git ls-tree -d --name-only HEAD -- version)" ]; then
+            versions="$(git ls-tree -d --name-only HEAD:version)"
+          fi
+          VERSION_DIRS="$versions" node -e '
+            const versions = process.env.VERSION_DIRS.split(/\r?\n/).filter(Boolean);
+            if (!versions.every(version => /^\d+\.\d+$/.test(version))) throw new Error("Invalid deployed version directory");
+            process.stdout.write(JSON.stringify(versions));
+          ' > versions.json
+          git add -- versions.json
+          if git diff --cached --quiet; then
+            echo "Documentation version manifest is already up to date."
+            exit 0
+          fi
+          git -c user.name="github-actions[bot]" \
+            -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit -m "Update documentation versions manifest"
+          git push origin HEAD:gh-pages
